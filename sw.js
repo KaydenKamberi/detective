@@ -1,5 +1,5 @@
 // Bump the version whenever the game changes.
-const V='stillwater-2',FILES=['./','index.html','manifest.webmanifest','icon.png'];
+const V='stillwater-3',FILES=['./','index.html','manifest.webmanifest','icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('stillwater-')&&x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // Pages: newest version if the network answers within 3 seconds, saved copy otherwise. Everything else: saved copy first.

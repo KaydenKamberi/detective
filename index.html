@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still Water</title>
+<meta name="claude:search" content="Still Water is a noir detective game for phones. You search illustrated crime scenes, interrogate suspects with Truth, Doubt or Accuse, link clues and name the killer across eight cases that turn supernatural. Dark rainy 1951 look, similar in genre to interrogation-based detective games.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Limelight&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Still Water"><meta name="theme-color" content="#0e191b">
+<style>
+:root{color-scheme:dark;--bg:#0e191b;--pan:#182729;--line:#35494a;--ink:#efe7d5;--dim:#a9b5ad;--acc:#e5533d;--on:#1a0805}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Alegreya,Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.wet{--acc:#5fd3b8;--on:#04201a;--bg:#0a1a1b}
+h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:52px}h2{font-size:32px}h3{font-size:20px}p{margin:0 0 12px}
+button{font:inherit;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:6px;min-height:48px;padding:10px 14px;cursor:pointer;text-align:start;width:100%;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.go{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;text-align:center}
+.mid{text-align:center}.dim{color:var(--dim)}.sm{font-size:15px}
+#app{max-width:560px;margin:auto;min-height:100dvh;padding:0 16px 96px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
+.top button{width:auto;min-height:44px}
+.stack{display:grid;gap:10px}
+.art{display:block;width:calc(100% + 32px);margin:0 -16px 14px;background:#000}
+.art svg{display:block;width:100%;height:auto}
+.hot{cursor:pointer}.hot:focus{outline:none}.hot:focus .ring,.hot:hover .ring{stroke:var(--acc);opacity:1}
+.ring{fill:#fff;fill-opacity:.04;stroke:#efe7d5;stroke-width:1;opacity:.35;stroke-dasharray:3 5}
+.hot.seen .ring{stroke:var(--acc);stroke-dasharray:none;opacity:.55}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px}
+nav button{text-align:center;padding:6px 2px;font-size:15px}nav .on{background:var(--ink);color:#111}
+.say{font-size:20px;line-height:1.4;font-style:italic;padding:14px 0;margin:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three button{text-align:center;padding:10px 4px}
+.three small{display:block;font-size:13px;line-height:1.2;color:var(--dim)}
+.row{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:8px}
+.row svg{display:block;width:84px;border-radius:4px}
+.clue{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}
+.clue svg{width:44px;height:44px}.clue b{display:block}
+.pick{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.sheet{position:fixed;inset:0;background:#000b;display:grid;align-items:end;z-index:5}
+.sheet>div{background:var(--pan);max-width:560px;width:100%;margin:0 auto;padding:20px 18px 24px;border-radius:14px 14px 0 0;max-height:88dvh;overflow:auto;animation:up .2s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.big{width:96px;height:96px;display:block;margin:0 auto 8px}
+.lab{border:1px dashed var(--acc);border-radius:6px;padding:10px;margin-bottom:12px}
+.good{color:#8fe0b4}.bad{color:#ff9b87}
+.eyes{animation:none}.shift .eyes{animation:dart 2.2s steps(1) infinite}
+@keyframes dart{0%,100%{transform:none}30%{transform:translate(-5px,1px)}48%{transform:translate(4px,1px)}62%{transform:none}80%{transform:translate(-4px,2px)}}
+.lids{transform-origin:100px 92px;transform:scaleY(0);animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.rain{stroke:#bcd6d2;stroke-width:1;opacity:.28;animation:rain .7s linear infinite}
+@keyframes rain{to{transform:translate(-12px,60px)}}
+@media(prefers-reduced-motion:reduce){.rain,.lids,.sheet>div{animation:none}}
+</style></head><body>
+<div id="app"></div><div id="over"></div>
+<script>
+// ---------- STORY DATA ----------
+// clue: [name, icon, x, y, text, lab?]   question: [ask, answer, tell, verdict T/D/A, evidence[], right, wrong, gives?, need?]
+const CASES=[
+{t:"Paid in Full",place:"shop",when:"Tuesday, October 9, 1951",
+intro:["Port Calder. Rain since nine o'clock. Silas Grubb, pawnbroker, is dead on the floor of his own shop.",
+"Captain Dray slides you the file and signs you onto it with his right hand. His left drums on the desk, four fingers and a stump where the ring finger used to end. “Quick one, Quill,” he says. “Try to enjoy it.”",
+"Sergeant Baines holds the door. “You've buttoned your coat backwards again,” she says. You always do."],
+cl:{body:["Silas Grubb","body",190,245,"Hit once, from behind. His wristwatch smashed when he fell and stopped at 10:40."],
+candle:["Brass candlestick","candle",78,128,"Tagged 14-C and sitting neatly on shelf 14-C. Somebody wiped it clean, but there's a dark trace under the rim.","The trace is blood, and it's Grubb's. This is the weapon. The killer took time to put it back in its proper place."],
+ledger:["Shop ledger","book",238,170,"A page lists nine diamond rings. In the margin, in Grubb's shaky hand: “Glass. ALL glass. Who had them last?”"],
+paper:["Tonight's Herald","paper",168,172,"Front page: RIALTO GOES DARK. A projector fire on Monday has shut the picture house until Friday."],
+tin:["Supper tin","tin",290,172,"Beef stew, still warm at 11:15. “V.G.” is scratched into the lid."],
+ticket:["Pawn ticket","ticket",102,252,"One violin, owner E. Marsh, $200. Stamped in red: EXTENDED TO FRIDAY."],
+clock:["Wall of clocks","clock",300,82,"Forty clocks, all ticking. One in the middle has stopped at 3:17. Probably just needs winding."]},
+got:{codes:["The shelf codes","note","Vera says only Silas and Leo could read the shop's shelf codes."],
+eyes:["Grubb's bad eyes","note","Vera says Silas was going blind. For the past year, Leo handled all the rings."],
+angry:["Grubb at 9:30","note","Vera brought supper at 9:30. Silas was alive, furious, and counting rings."],
+stage:["Eddie on stage","note","Eddie played the Blue Lantern from ten until eleven, in front of forty people."],
+noalibi:["Leo has no alibi","note","Leo admits he never went to the pictures. He says he walked around alone."]},
+ded:[["candle","codes","inside","The killer knew the shop","The weapon went back on exactly the right shelf. The killer could read Grubb's codes."],["ledger","eyes","swap","The rings were swapped","Real diamonds became glass while Grubb couldn't see it, and one person was handling them."]],
+who:[
+{n:"Leo Pask",r:"Shop assistant",f:{s:"#d9a883",h:"#3a2518",hs:"slick",c:"#54635b"},q:[
+["Where were you at 10:40?","The Rialto. Caught the late show. Came out around half past eleven, soaked to the bone.",1,"A",["paper"],"All right! I wasn't at the pictures. I was walking. On my own, in the rain. That's not a crime.","I told you, the pictures. Ask me what it was about. Go on. No? Then we're done.","noalibi"],
+["How did you get on with Grubb?","He was like a father to me. Never a cross word.",1,"D",[],"...He'd been funny this week. Counting stock. Hiding the ledger from me. He wouldn't say why.","I just told you how it was. Why are you looking at me like that?"],
+["Who looked after the diamond rings?","Mr. Grubb did the jewellery. I swept the floors.",1,"A",["eyes","swap"],"He couldn't tell a diamond from a bottle end anymore! Who was it hurting? He was never supposed to look...","Swept. The. Floors. Write it down."]]},
+{n:"Vera Grubb",r:"The widow",f:{s:"#e6c3a5",h:"#b9b3a8",hs:"bun",c:"#3f2d3f",w:1},q:[
+["When did you last see your husband?","At breakfast. I was at home all evening, with the radio.",1,"A",["tin"],"I brought him supper at half past nine. He was alive, and he was furious, counting those rings over and over. I lied because I knew how it would look.","At breakfast, I said. He had two eggs. Is that what you want for your notebook?","angry"],
+["Did you ever help in the shop?","Never. Those shelf codes are gibberish to me. Only Silas and Leo could read them.",0,"T",[],"Thirty years married and I couldn't find you a teaspoon in there. Only the two of them could.","Are you calling me a liar in my own husband's shop?","codes"],
+["Was Silas's health good?","His eyes were going. He'd hold a ring right up to the lamp and still not see it. Leo did all the jewellery this past year.",0,"T",[],"He was too proud to tell customers. But he trusted that boy with everything.","I buried two brothers, Detective. I know a sick man when I see one.","eyes"]]},
+{n:"Eddie Marsh",r:"Violinist",f:{s:"#8d5a3c",h:"#15100e",hs:"curl",c:"#6d2b2b",m:1},q:[
+["Where were you at 10:40?","On stage at the Blue Lantern, ten until eleven. Borrowed fiddle.",0,"T",[],"Forty people saw me. About thirty of them booed.","Ask anyone at the Lantern! Ask the guy who threw the olive!","stage"],
+["You owed Grubb two hundred dollars.","We'd settled all that. No hard feelings at all.",1,"D",[],"Okay. Monday I called him a vulture, right out in the street. But then he gave me till Friday, and I felt like a heel.","It was settled. Look at the ticket. I got nothing else to say."]]}],
+sol:0,how:["Hit with the candlestick, then put it back on its shelf","Hit with a violin case and carried it away","Poisoned through the supper tin","Pushed during a break-in"],
+why:["Grubb found out his diamonds had been swapped for glass","A $200 debt on a violin","To inherit the shop","He was seeing someone else"],proof:["paper","candle","ledger","inside","swap","noalibi","codes","eyes"],
+tip:"“Put it back where it belongs” is a habit. Ask who'd have that habit.",
+win:["Leo folds before you finish the sentence. He'd been selling the real stones for a year. Grubb finally held one up to a strong enough lamp.",
+"On the way out you notice the stopped clock again. You wind it. It ticks twice and stops at 3:17."]},
+
+{t:"Curtain Call",place:"stage",when:"Thursday, October 18, 1951",
+intro:["Dahlia Fontaine, the biggest voice in Port Calder, walked on stage at the Orpheum at 9:10. She fell at 9:15, halfway through a high note. Poison.",
+"Two champagne glasses are sitting in her dressing room. The papers have already decided it was the champagne.",
+"There's a bedsheet hung over her mirror. Baines goes to pull it down. You find you'd rather she didn't."],
+cl:{glass:["Two champagne glasses","glass",150,170,"Both empty. Lipstick on one. Hal Dorn, the stage manager, drank the other at nine o'clock. He's standing outside, perfectly healthy."],
+spray:["Throat spray","bottle",205,172,"Dahlia used it before every entrance. There's a harsh, bitter smell around the nozzle.","The spray is full of poison. The champagne tests clean."],
+contract:["Contract","paper",262,172,"Dahlia's deal with the Orpheum ends FRIDAY. Scrawled across it, dated last week: “She's really leaving. A.P.”"],
+policy:["Insurance policy","book",92,250,"Pays the Orpheum $50,000 if Dahlia dies. In small print: “only while under contract.”"],
+dress:["The understudy's dress","dress",62,130,"Dahlia's finale gown, cut down to fit Ruby Vane. The tailor's tag says it was altered on TUESDAY."],
+cigar:["Cigar band","cigar",268,250,"Gold foil, expensive, dropped by the dressing table. Dahlia hated smoke and let nobody light up in here."],
+mirror:["Covered mirror","mirror",285,88,"A sheet tied tightly over the glass. A note is pinned to it in Dahlia's writing: “It's late again. It moves after I do.”"]},
+got:{hands:["Pryce brought the spray","note","Hal says Pryce carries the throat spray to Dahlia himself, every single night."],
+told:["Ruby was told on Tuesday","note","Ruby says Pryce told her on Tuesday to have the gown ready."],
+smoke:["Pryce's cigars","note","Hal says Augustus Pryce is the only man at the Orpheum who can afford gold-band cigars."]},
+ded:[["contract","policy","friday","She had to die before Friday","After Friday the policy was worth nothing. Someone was on a deadline."],["glass","spray","clean","The champagne was a distraction","Hal drank the same champagne and lived. The poison was in the spray."]],
+who:[
+{n:"Augustus Pryce",r:"Theatre owner",f:{s:"#e2b698",h:"#8a8378",hs:"bald",c:"#2b2b33",g:1,m:1,b:1},q:[
+["Did you visit her dressing room tonight?","I never go back there. An artist needs her privacy.",0,"A",["cigar","smoke","hands"],"Ah. Perhaps I looked in. To wish her luck. It slipped my mind in all this horror.","I've told you. I was in my box from curtain up. Do try to keep up."],
+["Did you know she was leaving?","Leaving? Good heavens. This is the first I've heard of it.",1,"A",["contract"],"Yes, fine, I knew. I built this place around her! She was going to leave me with an empty theatre and a stack of bills!","The first I've heard. I'm quite wounded, actually."],
+["Tell me about her throat spray.","Her what? I sell tickets, Detective. I don't know what singers put in their throats.",1,"A",["hands"],"I... carried it to her. As a courtesy. Any man might have tampered with it before me.","Ask the pharmacist. Or the understudy. She'd know."]]},
+{n:"Ruby Vane",r:"The understudy",f:{s:"#7a4a32",h:"#1b1210",hs:"wave",c:"#7b2338",w:1},q:[
+["Did you expect to go on tonight?","No! I had no idea. I nearly fainted when they called me.",1,"A",["dress"],"Mr. Pryce told me on Tuesday to get the gown ready. I thought he meant she was sick. I thought it was my break...","I said I had no idea. Can I go? They're waiting on me.","told"],
+["Did you like Dahlia?","I wanted to be her. That isn't the same as wanting her dead.",0,"T",[],"She taught me to breathe properly. Nobody else here ever taught me anything.","Everybody thinks it's the understudy. It's always the understudy, isn't it?"],
+["Why is the mirror covered?","She was just tired. She got silly ideas when she was tired.",1,"D",[],"She said her reflection was slow. She'd turn her head and it would... catch up. She made me stand and watch. I didn't see it. I don't think I saw it.","She was tired. That's all it was."]]},
+{n:"Hal Dorn",r:"Stage manager",f:{s:"#d3a27c",h:"#7a3b1c",hs:"slick",c:"#36454f",b:1},q:[
+["You drank with her at nine?","One glass, same bottle. We were married once. We were better at being friends.",0,"T",[],"If it was in the champagne I'd be lying next to her. Some nights I'd have wanted that less than others.","Same bottle! I drank it! Do I look poisoned to you?"],
+["Who handled the throat spray?","Pryce. He takes it to her himself every night. Makes a whole show of it.",0,"T",[],"“For my nightingale,” he says. Every night. Turns my stomach.","You asked. I answered. It was Pryce.","hands"],
+["Who around here smokes cigars?","Couldn't tell you. Lots of fellas.",1,"D",[],"Look, he signs my checks. But gold-band cigars? There's one man in this building who can afford those, and he owns it.","Lots of fellas, I said.","smoke"]]}],
+sol:0,how:["Poison in the throat spray","Poison in the champagne","Poisoned pins in the gown","Poison smoke from a cigar"],
+why:["To collect the insurance before her contract ran out","To take over the lead role","Jealousy over the divorce","She was blackmailing the theatre"],proof:["policy","contract","friday","hands","spray","cigar","clean","told","smoke"],
+tip:"Everybody's staring at the champagne. The fella who drank it is fine. What else went near her mouth?",
+win:["Pryce asks if he can finish his cigar first. He can't.",
+"You're last out of the dressing room. The sheet has slipped off the mirror. You straighten your hat. For half a second, the you in the glass doesn't."]},
+
+{t:"Night Freight",place:"dock",when:"Saturday, November 3, 1951",
+intro:["Big Tom Kessel ran the night crew on Pier Nine. Somebody put one bullet in him at two in the morning.",
+"There's a revolver next to his hand with the initials W.R. engraved on it. Walt Rourke, the union man, is already in cuffs. Everybody's very pleased with themselves.",
+"“That's convenient,” says Baines. You've worked with her six years. That's her least favourite word."],
+cl:{gun:["Engraved revolver","gun",286,256,"Walt Rourke's gun, W.R. on the grip. Six chambers, and six live rounds still sitting in them.","No powder in the barrel. This gun hasn't been fired in months."],
+shell:["Spent casing","shell",92,255,"One empty casing by the door. It's the kind an automatic pistol spits out. Revolvers keep theirs inside."],
+manifest:["Shipping manifest","paper",190,168,"Twelve crates listed as “EMPTY.” Approved with Inspector Harrow's personal seal and TONIGHT'S date. The wax is still soft."],
+envelope:["Envelope of cash","money",300,190,"Fifty dollars, tucked behind the watchman's kettle. The envelope is Customs Office stationery."],
+crate:["Open crate","crate",70,180,"Marked EMPTY. It's packed with sealed jars of dark water. Every label says the same thing: OLD CALDER.","Fresh water, not sea water. It's freezing cold. It won't warm up."],
+body:["Tom Kessel","body",168,245,"Shot once from close up. A crowbar is under him. He'd just opened a crate."]},
+got:{auto:["Customs men carry automatics","note","Gus says every customs inspector is issued an automatic pistol."],
+stolen:["The stolen revolver","note","Walt reported the gun stolen a week ago. He filed the report at the Customs Office, which runs the lockers."],
+paid:["Gus was paid off","note","Gus says a customs man gave him fifty dollars to leave the gate open and stay in his hut."],
+kessel:["Kessel's plan","note","Walt says Tom was going to open one of the “empty” crates tonight and take it to the papers."]},
+ded:[["gun","shell","plant","The revolver was planted","Its rounds are all unfired, and the casing came from an automatic. Somebody wanted Walt blamed."],["manifest","crate","lie","The crates were never empty","Harrow's seal says EMPTY. He was signing for something he didn't want anyone to see."]],
+who:[
+{n:"Walt Rourke",r:"Union man",f:{s:"#d8a37f",h:"#5c3a22",hs:"cap",c:"#4a5a3a",b:1},q:[
+["Is this your revolver?","It's mine, yeah. But somebody lifted it out of my locker last week. I swear to God.",1,"T",[],"I reported it! Customs runs the lockers, so I filed it with them. Go look it up!","Sure. Nobody ever believes the union man. Lock me up, then.","stolen"],
+["You and Kessel fought last month.","Fought? No. We got along fine.",1,"D",[],"Okay, we fought. Over whose job it was to do something about those crates. Tom said he'd crack one open tonight and take it to the papers.","We got along fine, I said.","kessel"]]},
+{n:"Clive Harrow",r:"Customs inspector",f:{s:"#ecc9ae",h:"#c8a868",hs:"slick",c:"#22344a",g:1},q:[
+["When were you last on Pier Nine?","I haven't set foot on that pier in a month. I have people for that.",0,"A",["manifest"],"The seal. Yes. I may have... stopped by. Briefly. To do paperwork. At two in the morning.","A month, Detective. Check with my secretary."],
+["What's in the crates?","Nothing. They're empty. It's written on the manifest.",0,"A",["crate","lie"],"It's water! It's only water! He pays by the jar and I don't ask what it's for. Neither should you.","Empty is empty. I don't see how to make it simpler."],
+["Do you carry a gun?","An old service revolver. Never fired it.",1,"A",["auto"],"An automatic, then. We're all issued one. That doesn't mean I used it.","I believe I've answered that."]]},
+{n:"Gus Tully",r:"Night watchman",f:{s:"#dcae92",h:"#d8d4cb",hs:"cap",c:"#5a4a35",m:1},q:[
+["Did you hear the shot?","I was dozing. Didn't hear a thing. Quiet night.",1,"A",["envelope"],"Fella from customs gave me fifty bucks to leave the gate open and keep my head down. I heard it. Course I heard it.","Dozing. An old man's allowed to doze.","paid"],
+["What do customs men carry?","Automatics, all of 'em. Government hands them out like candy.",0,"T",[],"Flat ugly things. Spit brass everywhere. I have to sweep it up.","I know guns, pal. I was in France.","auto"],
+["Seen anything odd on the pier?","I seen Tom, after. Standing at the edge of the water, looking in. But he was already lying in there dead, see.",0,"T",[],"You're the first one that wrote it down. He was waving. Not at me. At the water.","Then don't ask me!"]]}],
+sol:1,how:["Shot with an automatic, then planted the revolver","Shot with the engraved revolver","Hit with a crowbar, then shot","Shot by a stray round from the pier"],
+why:["Kessel opened a crate and saw what was being smuggled","The union feud","Kessel owed gambling money","To steal the cash envelope"],proof:["shell","manifest","auto","plant","paid","crate","stolen","lie","envelope"],
+tip:"Count the bullets in that revolver. Then tell me what killed him.",
+win:["They find the automatic in Harrow's desk, one round short. He won't say who was buying the water. “You'll meet him,” he tells you. “You look just like someone he knows.”",
+"The jars go to the evidence room. When you walk past them, the water in every one tilts a little, toward you."]},
+
+{t:"Room 317",place:"hotel",when:"Friday, November 16, 1951",
+intro:["Julian Thorne, banker, is dead in Room 317 of the Meridian Hotel. The door was locked. The maid had to use her passkey. His room key was sitting on the dresser.",
+"The doctor puts it at one in the morning, give or take ten minutes.",
+"The night clerk says Thorne walked through the lobby at two."],
+cl:{body:["Julian Thorne","body",150,245,"Stabbed once with a letter opener. He knew whoever it was. Two whiskies poured, no struggle. Thin old scar on his left cheek."],
+key:["Key on the dresser","key",222,170,"Everyone took it for Thorne's key, because it was in Thorne's room. The brass tag is worn. It reads 315.","It turns the lock on 315 next door. It doesn't fit this room at all."],
+register:["Hotel register","book",282,172,"Room 315, checked in yesterday, paid cash: “D. Price.” The D has an odd double loop. The last line on the page, at 2:00 a.m., is written backwards."],
+loan:["Bank papers","paper",172,174,"An audit. $80,000 missing from Thorne & Pike. A line at the bottom, signed Desmond Pike. The D has a double loop."],
+opener:["Letter opener","knife",54,254,"Silver, wiped down. Engraved THORNE & PIKE, 20 YEARS. There were two made."],
+puddle:["Wet footprints","water",300,252,"They start in the middle of the carpet, in front of the wardrobe mirror. They go out to the hall. None lead in.","Fresh water. Cold. Same as the jars from Pier Nine."],
+clock:["Bedside clock","clock",305,88,"Stopped at 3:17. It's five past two in the photograph the first officer took. It must have run on a while."]},
+got:{changed:["Thorne had changed","note","Celeste says that since a trip to Lake Calder, Julian had been frightened of mirrors."],
+saw:["What Otis saw","note","At 2:00 a man with Thorne's face crossed the lobby, soaking wet. The scar was on his right cheek. He signed with his left hand."],
+heard:["Voices through the wall","note","Otis says a guest complained of two men arguing in 317 about “the audit” just before one."]},
+ded:[["key","register","swapkey","The keys were switched","The killer rented 315, locked 317 with Thorne's real key, and left his own behind. That's the whole locked room."],["register","loan","price","D. Price is Desmond Pike","The same double-looped D. Pike booked the room next door under a false name."]],
+who:[
+{n:"Celeste Thorne",r:"The wife",f:{s:"#e9c6aa",h:"#2a1c1a",hs:"wave",c:"#1f3f44",w:1},q:[
+["Where were you last night?","At home, asleep. Alone, if that's your next question.",1,"D",[],"I was in a car across the street, watching the hotel. I've been following him for weeks. Something was wrong with him and he wouldn't tell me what.","Asleep, Detective."],
+["How had Julian been lately?","Frightened. He went to look at some land by Lake Calder, and he came back afraid of mirrors.",0,"T",[],"He shaved by touch. He said there was a man in there practising.","You think I'm making that up? I wish I had that kind of imagination.","changed"],
+["What do you inherit?","Debts, I think. He said the bank was hollow. Somebody had been at it with a spoon.",0,"T",[],"He was going to have it out with someone about it this week. He wouldn't say who.","I inherit a house I'm afraid of. Is that motive?"]]},
+{n:"Desmond Pike",r:"Business partner",f:{s:"#e0b08e",h:"#4a2f20",hs:"slick",c:"#3a3a3a",m:1},q:[
+["Where were you at one o'clock?","Across town at my club. I haven't been to the Meridian in years.",0,"A",["register","price","swapkey"],"That... could be anyone's D. Lots of people loop their D's. All right. I had a room. I like the breakfast.","My club, Detective. I'd ask you in, but there's a dress code."],
+["Any trouble at the bank?","None. Julian and I had our best year yet.",1,"A",["loan"],"Eighty thousand isn't trouble, it's a timing issue. I was going to put it back! He gave me until morning!","Our best year yet. I'll send you a brochure."],
+["You own a letter opener like this?","Mine's in my desk at the office. I used it this morning.",0,"D",[],"Well. I say this morning. It may have been last week. I'd have to look for it. I've been terribly busy.","In my desk. Send a boy round."]]},
+{n:"Otis Finch",r:"Night clerk",f:{s:"#6f452f",h:"#1a1310",hs:"curl",c:"#702c2c",g:1},q:[
+["You saw Thorne at two o'clock?","Yes, sir. I know he was dead. I know what I'm saying. He walked right past me.",1,"T",[],"Dripping wet. Scar on his right cheek. He signed the book left-handed and smiled like someone had told him how to do it.","Forget it. I was tired. I didn't see a thing.","saw"],
+["Any noise from the third floor?","Quiet as a church, sir.",1,"D",[],"A guest called down just before one. Two men going at it in 317, something about an audit. Management likes me to say it was quiet.","Quiet as a church, like I said.","heard"]]}],
+sol:1,how:["Stabbed him, locked the door with his key and left the wrong key inside","Stabbed him and climbed out of the window","Used the maid's passkey","Hid in the wardrobe until the police came"],
+why:["Thorne's audit caught him stealing from the bank","To inherit the house","He was blackmailing the hotel","Thorne saw something at the lake"],proof:["key","register","loan","swapkey","price","heard"],
+tip:"A key in a room isn't always the key TO the room. Read the tag.",
+win:["Pike still has the key to 317 in his coat. He forgot it was there. He'd killed a man over a spreadsheet and then gone down for breakfast.",
+"That leaves the wet man in the lobby. “Mass hysteria,” says Captain Dray, signing it off, right hand, quick and neat. Baines looks at you. You both look at the register. You can read the backwards line without trying. You always could read backwards."]},
+
+{t:"The Man Who Died Twice",place:"study",when:"Monday, November 26, 1951",
+intro:["Julian Thorne has been in a drawer at the morgue for ten days. You checked this morning. He's still there.",
+"He's also on the carpet in his own study, across town, dead since last night.",
+"“One of them's a twin,” says Captain Dray on the phone. There's no twin. You pulled the birth records yourself. Baines isn't making jokes any more."],
+cl:{body:["The second Thorne","body",165,245,"Same face, same height. His wedding ring is on his right hand. The scar is on his RIGHT cheek. He drowned. The carpet under him is dry.","His lungs are full of cold fresh water. His heart is on the wrong side of his chest."],
+photo:["Wedding photograph","photo",80,108,"Julian and Celeste, 1940. Ring on his left hand. Scar on his LEFT cheek."],
+mirror:["Smashed mirror","mirror",285,92,"Floor to ceiling, broken by one hard blow from the room side. The bits of glass left in the frame are wet."],
+poker:["Fire poker","poker",60,250,"Cast iron. Silver flecks at the tip."],
+slipper:["Lady's slipper","shoe",262,252,"Left by the stairs. Slivers of mirror glass are stuck in the sole."],
+report:["Coroner's file","book",205,172,"Dr. Wick's old case notes. “Drowned, no water present. Everything reversed.” Three entries: 1931, 1938, 1944. All three marked NOT TO BE FILED."]},
+got:{knew:["Wick has seen this before","note","Dr. Wick has seen three of these. Each time, there was a broken mirror nearby."],
+came:["He came home","note","Celeste says a man with Julian's face came home at 3:17 a.m. on the 16th. He got everything backwards."],
+rule:["What Shade says","note","The Reverend says they come up through still water and glass. Break the way in and they drown where they stand."]},
+ded:[["body","photo","reverse","He's a mirror image","Ring, scar, heart. This isn't Julian Thorne. It's Julian Thorne's reflection."],["mirror","body","drown","Breaking the glass killed him","He drowned on a dry carpet the moment the mirror broke. It was his way in, and his air."]],
+who:[
+{n:"Celeste Thorne",r:"Widow, twice",f:{s:"#e9c6aa",h:"#2a1c1a",hs:"wave",c:"#111820",w:1},q:[
+["Were you in the study last night?","No. I haven't been able to go in there since the funeral.",0,"A",["slipper"],"...He was standing at the mirror, talking to it. And it was talking back. So I picked up the poker.","I don't go in there. I've told you."],
+["Did you know he was in the house?","I heard noises. Old houses have noises.",1,"D",[],"He came home the same night Julian died. Seventeen minutes past three. He kissed the wrong cheek. He ate with the wrong hand. I lived with that for ten days.","Old houses. Noises. Yes.","came"],
+["Did you love your husband?","Yes. That's how I knew that wasn't him.",0,"T",[],"You can fool a bank. You can fool the police. You can't fool someone who's watched you butter toast for eleven years.","How dare you."]]},
+{n:"Dr. Ansel Wick",r:"City coroner",f:{s:"#d9b59c",h:"#9c9a94",hs:"bald",c:"#c9cfc6",g:1,b:1},q:[
+["Ever seen a body like this one?","Never. Quite unprecedented. I'll be writing a paper.",0,"A",["report"],"Three times. 1931, '38, '44. A broken mirror every time. I marked them do-not-file because I wanted to keep my job, and my sleep.","Never, Detective. Now if you'll excuse me.","knew"],
+["Could someone have moved the body?","No. He died right where he's lying. I'd stake my licence on it.",0,"T",[],"Drowned standing up, in a dry room. Then he fell. Don't ask me to write that down.","I've done this for thirty years. He wasn't moved."],
+["Why do you keep looking at me?","I'm sorry. Was I?",1,"D",[],"Your army physical crossed my desk once. I remember it, that's all. It was... unusual. Ask me again some other time.","I wasn't. You're tired."]]},
+{n:"Rev. Orrin Shade",r:"Keeper of the lake chapel",f:{s:"#caa189",h:"#e6e2d8",hs:"long",c:"#15171a",b:1},q:[
+["Why did you come to the house?","To pray with the widow.",1,"D",[],"To see if it was dead. They come up through still water, and through glass. Break the way in and they drown where they stand. She did it exactly right.","To pray, Detective. You might try it.","rule"],
+["Were you here last night?","No. I was ringing the chapel bell at Lake Calder. I ring it every night.",0,"T",[],"Half the county heard it. The bell in the chapel, and the other one. The one that's under the water.","I was at my bell. Ask anyone who can't sleep."]]}],
+sol:0,how:["Smashed the mirror he came through","Drowned him in the lake and carried him home","Hit him with the poker","Poisoned him at dinner"],
+why:["It wasn't her husband. It was something wearing him","To collect his life insurance twice","To hide an affair","To protect the coroner's secret"],proof:["slipper","mirror","poker","body","drown","reverse","rule"],
+tip:"Forget how he drowned. What got broken the same minute he did?",
+win:["The district attorney reads your report twice. Then he explains, slowly, that he can't charge a woman with killing a man who was already dead. Celeste goes home. She sells every mirror in the house.",
+"“So they come out through reflections,” says Baines in the car. “And they come out backwards.” She's quiet for a mile. “Quill? How come you never look at yourself?”"]},
+
+{t:"The Drowned Town",place:"archive",when:"Tuesday, December 4, 1951",
+intro:["Thirty years ago the city needed a reservoir, so it flooded a valley. There was a town in the valley. Old Calder.",
+"Ezra Loom kept the city records. He phoned you at 8:50 last night. “I've found the page,” he said. “He's on his way up in the lift.” By nine he was under a fallen bookcase.",
+"Captain Dray hands you the file himself this time. He holds it out with his left hand. He's smiling. “An accident,” he says. “Surely.”"],
+cl:{body:["Ezra Loom","body",175,248,"Crushed at nine o'clock by a bookcase that had stood there for forty years."],
+bolts:["Four bolts","bolt",268,254,"The bookcase was bolted to the wall. The bolts are in a neat little row on the floor. Somebody undid them."],
+order:["Flood order, 1921","paper",212,172,"“Gates opened 3:17 a.m. Evacuation complete? NO. 41 residents remaining.” The signature page is missing."],
+burnt:["Burnt scrap","fire",60,235,"From the stove. Most of a page, gone. What's left reads: “...proceed regardless. Signed, H. Cra”"],
+lift:["Lift repair log","book",150,172,"“Out of service from noon. FIXED 8:05 p.m.”"],
+pen:["Fountain pen","pen",92,255,"Green ink, city crest. The kind given to council members. The nib is bent, as if it had been used to pry something."],
+names:["List of 41 names","note",300,110,"The people still in their beds when the water came. Halfway down, one name's been underlined in fresh pencil. It's smudged. A child, aged 9."]},
+got:{election:["Crane's campaign","note","June says Hollis Crane is running for mayor. His slogan is “The Man Who Brought the Water.”"],
+called:["Ezra phoned Crane first","note","June says her father called Councilman Crane at six and told him he had one evening to confess."],
+sold:["Shade buys the water","note","Shade admits he had the jars brought in. He says he was trying to give the 41 a way home."]},
+ded:[["order","burnt","signed","Crane signed the order","H. Cra... Hollis Crane was told 41 people were still in town. He opened the gates anyway."],["body","bolts","staged","It was no accident","Someone loosened the bookcase first, then got Ezra to stand under it."]],
+who:[
+{n:"Hollis Crane",r:"City councilman",f:{s:"#e8bd9f",h:"#d6d2c6",hs:"slick",c:"#243a5e",m:1},q:[
+["Were you at the archive last night?","With my knee? The lift's been broken all day. I couldn't have climbed five floors if I'd wanted to.",0,"A",["lift"],"It was fixed? When? ...I see. I ought to have asked about that.","Look at this cane, Detective. Five floors."],
+["Who signed the 1921 flood order?","That's ancient history. A committee, I believe. Most of them are dead.",1,"A",["burnt","signed"],"Forty-one people against a city dying of thirst! They'd been told to leave! You'd have done the same. Anyone would've done the same!","A committee. It'll be in the archive. Oh. Well."],
+["Is this your pen?","I lost mine months ago. Anybody could have picked it up.",0,"D",[],"Perhaps not months. I had it yesterday at lunch. I signed the check. You'll ask the restaurant, won't you?","Months ago, Detective."]]},
+{n:"June Loom",r:"Ezra's daughter",f:{s:"#a9714f",h:"#241713",hs:"bun",c:"#7a5a22",w:1,g:1},q:[
+["Who knew what he'd found?","Nobody. He kept it to himself.",1,"D",[],"He rang Councilman Crane at six. Gave him one evening to own up. I told him it was stupid. I told him to call you first.","Nobody, I said.","called"],
+["Why would it matter after thirty years?","Because Hollis Crane's running for mayor as “The Man Who Brought the Water.”",0,"T",[],"Imagine the poster with forty-one names on it.","It matters to me. It mattered to him.","election"]]},
+{n:"Rev. Orrin Shade",r:"Keeper of the lake chapel",f:{s:"#caa189",h:"#e6e2d8",hs:"long",c:"#15171a",b:1},q:[
+["Did you want Ezra's page?","Of course. My wife's name is on that list.",0,"T",[],"She was asleep when I left for work. I was at the pumping station that night. I heard the bell go under.","Don't you dare doubt that."],
+["Were you smuggling lake water?","I don't know what you're talking about.",1,"D",[],"They aren't dead, Quill. They're under there, on the other side of it, still in their beds. I thought if I brought the water to the city, they could step out. But other things got to the door first.","I keep a chapel. That's all.","sold"],
+["Do you know me from somewhere?","No. I don't believe we'd met before last week.",1,"D",[],"You've got your mother's chin. She taught at the school. In the town. You really don't remember any of it, do you?","No, Detective."]]}],
+sol:0,how:["Unbolted the bookcase and tipped it onto him","Pushed him down the lift shaft","Set fire to the archive","Hit him, then took the stairs"],
+why:["To hide that he drowned 41 people on purpose","To bring back his wife","To inherit the archive","To cover up the smuggled water"],proof:["lift","bolts","burnt","pen","signed","staged","called","order"],
+tip:"If a man swears the lift was broken, find out when somebody fixed it.",
+win:["Crane resigns in the morning and is arrested at lunch. The Herald prints all forty-one names.",
+"You read the list that night, in your dark apartment with no mirrors in it. You find the smudged one, the child aged nine. You tilt it to the lamp. It says QUILL."]},
+
+{t:"The Evidence Room",place:"precinct",when:"Wednesday, December 12, 1951",
+intro:["Sergeant Pell guarded the evidence room for nineteen years. This morning he was found behind his counter. Drowned. The floor's dry.",
+"The building was locked all night. Three people were signed in: Captain Dray, Sergeant Baines and Dr. Wick.",
+"So one of your friends isn't your friend. You know the rules by now. They come out of glass and water. And they come out backwards."],
+cl:{body:["Sergeant Pell","body",170,248,"Drowned standing up. In his fist there's a page torn off the counter pad: “he had the wrong hand”."],
+hand:["Wet handprint","hand",205,168,"A right hand, pressed on the counter in lake water. The ring finger is missing its tip."],
+photo:["Retirement photo","photo",82,105,"Captain Dray at Pell's birthday party last year, holding up a cake. His LEFT ring finger is missing its tip."],
+log:["Duty log","book",262,172,"Last entry, 3:02 a.m.: “A. Dray.” The ink's smeared all the way along, the way it smears when a left-handed man writes."],
+jars:["The Pier Nine jars","jar",70,180,"Twelve were stored. Ten are here. One's smashed on the floor. One's gone."],
+slip:["Checkout slip","ticket",288,254,"“Jar no. 12, out 11 p.m., N.B.”"],
+clock:["Station clock","clock",300,85,"3:17. You're not even surprised."]},
+got:{wrist:["The Captain's wrist","note","Dr. Wick saw Captain Dray carry a filing cabinet by himself yesterday. Both arms were fine."],
+tested:["Baines's test","note","Baines took a jar home and put her hand in the water. Her reflection didn't come. It only comes for people who are frightened of it."],
+since:["Since the Thorne case","note","Dr. Wick says the Captain has been cold to the touch since the end of November."]},
+ded:[["hand","photo","fake","That isn't Captain Dray","The missing fingertip has changed hands. The man upstairs is Dray's reflection."],["jars","body","door","The jars are doors","Somebody broke a jar on purpose, to let more of them out. Pell got in the way."]],
+who:[
+{n:"Captain Dray",r:"Your boss",f:{s:"#dfb08c",h:"#77706a",hs:"slick",c:"#2c3330",m:1},q:[
+["Were you in the evidence room last night?","I was home by midnight. Slept like a stone at the bottom of a pond.",0,"A",["hand","log","fake"],"My, my. You do notice things. He said you would. He's in there now, you know, banging on the glass. You can't hear him.","Home by midnight, Detective. Careful, now."],
+["Why did you sign with your left hand?","I sprained my right wrist on Tuesday. Doctor's orders.",0,"A",["wrist"],"What a lot of trouble hands are. Nobody tells you, before you come up, how many little things people do with their hands.","Doctor's orders. Ask him.",null,"log"],
+["How did you lose that fingertip?","Oh, long ago. A door.",0,"D",[],"It was a door. That's true, isn't it? That part's true for both of us.","A door, I said."]]},
+{n:"Sgt. Baines",r:"Your partner",f:{s:"#94603f",h:"#1c1412",hs:"bob",c:"#33475a",w:1},q:[
+["Did you take anything from evidence?","No. Why would I?",1,"A",["slip"],"I took a jar. I wanted to know. I put my hand in the water and waited all night, and nothing came. I think it only comes if you're scared of it. I'm mostly just angry.","No, Quill. And I don't love that you asked.","tested"],
+["Which hand do you shoot with?","My right. Same as the day you met me.",0,"T",[],"Want to see? Good. Now ask everybody else in this building that question.","Six years. Six years, Quill, and you're asking me that."]]},
+{n:"Dr. Ansel Wick",r:"City coroner",f:{s:"#d9b59c",h:"#9c9a94",hs:"bald",c:"#c9cfc6",g:1,b:1},q:[
+["Did you treat the Captain's wrist?","His wrist? There's nothing wrong with it. He carried a filing cabinet up two flights yesterday.",0,"T",[],"Strong as an ox. Whistling, too. I'd never heard him whistle.","I'd remember a sprained wrist. It's my only living patient.","wrist"],
+["Notice anything different about anyone?","No, no. Everyone's just tired.",1,"D",[],"The Captain shook my hand at the end of November. It was like picking something up off a riverbed. I've been telling myself it was the weather.","Just tired. All of us.","since"]]}],
+sol:0,how:["He broke a jar and drowned him with what came out","Held him under in the washroom sink","Poisoned his coffee","Shot him with a gun from evidence"],
+why:["Pell was guarding the jars, and the jars are doors","Pell was taking bribes","An old grudge about a promotion","To steal evidence for a trial"],proof:["hand","log","fake","photo","body","door","wrist"],
+tip:"You've been watching the Captain sign his name since October. Which hand?",
+win:["It doesn't run. It sits in the Captain's chair and folds its hands the wrong way over. “We'd have left you alone,” it says. “We always have. Didn't you ever wonder why?”",
+"Baines smashes the window behind the desk. The thing breathes out about a gallon of lake. In the falling glass, for one second, you see the real Captain Dray, shouting something. You can read lips backwards. He's saying: THE BELL."]},
+
+{t:"Still Water",place:"lake",when:"Friday, December 21, 1951. The longest night",
+intro:["The drought has pulled Lake Calder down forty feet. The steeple of the old church is sticking out of the water. Tonight, at 3:17, its bell is going to ring.",
+"Somebody opened a door in this lake thirty years ago and it's never closed. That's how they get out. Find the door and you can end this.",
+"Baines cuts the engine. “One last case,” she says. “Who opened it?”"],
+cl:{stone:["Memorial stone","stone",62,205,"Forty-one names, cut in 1922. Forty have moss on them. One has been scrubbed clean, over and over, for years: T. QUILL, AGED 9."],
+school:["School photograph","photo",120,250,"Old Calder School, spring 1921. A boy in the front row with a watch on his LEFT wrist and his coat buttoned the usual way. He's got your face."],
+medical:["Your army physical","paper",292,250,"Dr. Wick sent it over at last. “Heart located on right side. Otherwise healthy.” You've known that for years. You never said why it bothered you."],
+report:["Rescue report, 1921","book",232,205,"“One survivor. A boy, about nine, walked out of the lake at 3:17 a.m., an hour after we'd given up. Not cold. No memory. Couldn't read, unless we held the page to a mirror.”"],
+bell:["The drowned bell","bell",215,95,"In the steeple, out in the water. The rope's worn on one side, by hands reaching up from below."],
+water:["The surface","water",175,165,"Dead flat. It shows the moon, and the steeple, and Baines. Where you should be there's a boy."]},
+got:{first:["You were the first","note","The thing in the Captain's coat says all of them follow the same way out, made by the one who left first."],
+swap:["He's still in there","note","The boy says he's been on the other side since 1921. All forty-one are. They're alive, and they haven't aged."],
+known:["Shade has always known","note","Shade pulled you out of the shallows in 1921. He saw your eyes and knew, and he raised no alarm."]},
+ded:[["school","medical","me","You're the wrong way round","The boy in the photo is the right way round. Coat, watch, heart. You're not."],["stone","report","two","T. Quill drowned. T. Quill walked out","The boy died in the flood, and something came up at 3:17 with his face on. Everybody called it a miracle."]],
+who:[
+{n:"Rev. Orrin Shade",r:"Keeper of the lake chapel",f:{s:"#caa189",h:"#e6e2d8",hs:"long",c:"#15171a",b:1},q:[
+["Did you open the door in the lake?","No. God help me, I've tried. I only ever made cracks.",0,"T",[],"Jars. Mirrors. Cracks, every one. The door was made the night of the flood, before I'd ever thought of it.","I've lied to you before, Quill. Not tonight."],
+["Who walked out of the lake in 1921?","I couldn't say. It was dark.",1,"A",["report","two","stone","me"],"I carried you up the bank. You weighed nothing. You looked at the moon like you'd only ever seen it from the other side. I should've told someone. You were a child. You were cold. So I found you a coat.","It was dark, Detective.","known"]]},
+{n:"The Captain's Reflection",r:"One last visitor, in the shallows",f:{s:"#a9b9a8",h:"#5a6a66",hs:"slick",c:"#1c2b2b",m:1},q:[
+["How do you get out?","Same way as everybody. We follow the first one's footsteps.",0,"T",[],"The first one left the door open behind them. It'll stay open as long as they're out here, walking around, not knowing.","And you call yourself a detective.","first"],
+["Who was the first?","I never knew the name. It was before my time.",0,"D",[],"Oh, Quill. You part your hair on the wrong side. You button your coat backwards. You haven't got a mirror in your house. How many clues do you need?","I never knew the name. Look at me. Would I lie?"]]},
+{n:"Sgt. Baines",r:"Your partner",f:{s:"#94603f",h:"#1c1412",hs:"bob",c:"#33475a",w:1},q:[
+["Have you noticed anything about me?","Nope. Not a thing.",1,"D",[],"I noticed in our first week. Coat, hair, handwriting. I looked it up. I've known since the Thorne case what it had to mean. You're still the best cop I ever worked with. That's the part I wrote down.","Nope. Watch your step, the bank's slippery."],
+["Should I be afraid of the water?","I don't think it's the water you're scared of.",0,"T",[],"Go on. Look at him. I've got you.","I'm trying to help you, you big idiot."]]},
+{n:"The Boy in the Water",r:"Where your reflection should be",f:{s:"#9fc4bb",h:"#23413f",hs:"curl",c:"#16302f"},q:[
+["Who are you?","I'm Tommy Quill. You're me. You went out to look at the moon and you never came back.",0,"T",[],"I'm not mad. I was for a bit. It's always 3:17 in here, so it's hard to tell how long.","You know who I am. You've been not looking at me for thirty years."],
+["Are the others with you?","All of them. They think it's still that night. Mrs. Shade's making cocoa.",0,"T",[],"The Captain's here too, he's teaching us cards. We're okay. We'd just like to come home, please.","They're right behind me. Can't you see them?","swap"]]}],
+me:1,sol:4,how:["Walked out of the lake at 3:17 and never closed the way behind you","Smuggled the lake into the city in jars","Rang the drowned bell from the chapel","Opened the flood gates"],
+why:["You didn't know. You'd forgotten what you were","To bring back a lost wife","To win an election","To take over the police"],proof:["school","medical","report","stone","water","me","two","first","known"],
+tip:"Kid, I've known you a long time. Go look in the water.",
+win:["You say it out loud. “It was me.” The lake goes very still. Baines nods, like she's been waiting six years for you to finish a sentence.",
+"It's 3:16. The boy in the water puts his hand up flat against the surface. The bell rope is moving. You've got one minute, and it's your call."]}
+];
+const ENDS=[
+["Trade places with the boy","You put your palm against his. It's like pushing through a cold sheet on a washing line. Then you're standing in a moonlit street, dry, and somebody's making cocoa. On the other side of the sky, a nine-year-old boy is sitting on a lake shore in a coat that's much too big, and Baines is giving him her gloves.","The door shuts behind you, properly this time. Every morning, in the mirror by her front door, Baines says hello. Every morning you tip your hat. You're only ever half a second late."],
+["Ring the bell and call them all home","You wade to the steeple with Baines on your arm and you both haul on the rope. The bell rings, and it's the loudest thing you've ever heard. Then heads start breaking the surface. Nightgowns. Pyjamas. Forty-one people, one furious police captain, and a boy with your face.","Orrin Shade's wife walks up the bank and tells him he got old. The clocks in Port Calder all start again at once. You're still here too. Tommy moves into your spare room. It's strange, having a kid brother who's older than you."],
+["Break the surface and close it for good","You pick up a stone. The boy sees it, and he nods, slowly. “Will you still come and visit?” he asks. You promise. You throw. The lake cracks from shore to shore like a dropped plate, and then it's only water, with only you in it.","No more stopped clocks. No more wet footprints. Every December 21st you drive out and sit on the bank until 3:17, and you tell him about the year. You buy a mirror. You button your coat the right way round. It takes some getting used to."]];
+const SHOP={kit:["Forensics kit",150,"Instant lab results on certain clues."],chair:["Second interview",200,"Once per case, retry a question you blew."],paper:["Friend at the Herald",180,"A wrong accusation costs half the reputation."],read:["Cold reading",250,"A note tells you when someone looks nervous."],snitch:["Informant",280,"One tip per case, no waiting."]};
+
+// ---------- ART ----------
+const P={ // props drawn around 0,0, roughly 44px
+body:'<path d="M-62 14Q-60-6-42-8Q-34-20-22-10Q0-18 26-10Q52-8 66 8L64 16Z" fill="#cfd0c4"/><path d="M-40 14Q-34 0-22-9M0 14Q2 0-4-13M30 14Q30 2 24-10" stroke="#8c958c" fill="none" stroke-width="2"/><path d="M54 14l10-6 6 3-2 6z" fill="#3a2a20"/>',
+candle:'<path d="M-12 18h24l-4-6h-5V-6h6l-2-6h-14l-2 6h6v18h-5z" fill="#d1a244"/><path d="M-3-12h6v-10h-6z" fill="#efe7d5"/>',
+book:'<path d="M-24 8L-20-10H0V10zM24 8L20-10H0V10z" fill="#e6dcc2"/><path d="M-16-5h12M-17 0h13M4-5h12M4 0h13" stroke="#6e6654" stroke-width="1.5"/><path d="M-26 11L0 13 26 11" stroke="#6d2b2b" stroke-width="4" fill="none"/>',
+paper:'<path d="M-15-17L13-19 17 15-13 18z" fill="#efe7d5"/><path d="M-10-10l20-1M-9-4l20-1M-9 2l20-1M-8 8l12-1" stroke="#746d5d" stroke-width="2"/>',
+note:'<path d="M-15-17h30v28l-7 7h-23z" fill="#e9d98f"/><path d="M-9-9H9M-9-3H9M-9 3H4" stroke="#6b6032" stroke-width="2"/>',
+tin:'<path d="M-20-8h40v18q-20 8-40 0z" fill="#9fb0b0"/><ellipse cy="-8" rx="20" ry="6" fill="#cfdada"/><path d="M-6-18q4-4 0-9M6-18q4-4 0-9" stroke="#efe7d5" fill="none" stroke-width="2"/>',
+ticket:'<path d="M-20-10h40v7a4 4 0 0 0 0 7v7h-40v-7a4 4 0 0 0 0-7z" fill="#e3b8a0"/><path d="M-11-3h20M-11 4h12" stroke="#8a2b1d" stroke-width="2"/>',
+clock:'<circle r="21" fill="#7a5330"/><circle r="17" fill="#f1ead8"/><path d="M0 0L11 2M0 0L10-9" stroke="#111" stroke-width="2.5"/><circle r="2" fill="#a22"/>',
+glass:'<path d="M-15-16h11l-2 14q-3 4-7 0zM4-16h11l-2 14q-3 4-7 0z" fill="#e8d9a0" opacity=".85"/><path d="M-9.500 0v14m-5 0h10M9.500 0v14m-5 0h10" stroke="#e9efe9" stroke-width="2"/>',
+bottle:'<path d="M-9-6h18v20h-18z" fill="#8a5fa0"/><path d="M-4-14h8v8h-8z" fill="#d1a244"/><path d="M4-12h10" stroke="#d1a244" stroke-width="3"/><circle cx="18" cy="-12" r="6" fill="#a13a4d"/>',
+dress:'<path d="M-7-26l7 5 7-5 4 14-4 8 16 32q-23 8-46 0l16-32-4-8z" fill="#b5304a"/><path d="M-3 0l-8 28M3 0l8 28" stroke="#7b1b30" stroke-width="2"/>',
+cigar:'<path d="M-20 2L16-6l2 8-36 8z" fill="#6b4022"/><path d="M-6-1l7-2 2 9-7 2z" fill="#e6b93e"/>',
+mirror:'<path d="M-24-34h48v68h-48z" fill="#8a6632"/><path d="M-19-29h38v58h-38z" fill="#a9cfca"/><path d="M-19 12L4-29h9L-19 26z" fill="#dff2ee" opacity=".6"/><path d="M6-4L-6-20M6-4L19-14M6-4L10 28M6-4L-19 6" stroke="#27403f" stroke-width="1.500"/>',
+gun:'<path d="M-22-9h34v8H-2l-3 6h-5l-4 13h-10l4-16z" fill="#8f9ca0"/><circle cx="-6" cy="-5" r="6" fill="#5e6a6e"/><path d="M-20 2h7l-3 13h-7z" fill="#6b4022"/>',
+shell:'<path d="M-13-5h20v10h-20z" fill="#d9ae4a"/><path d="M7-6h4V6H7z" fill="#a37e2c"/><ellipse cx="-13" rx="2.500" ry="5" fill="#4b3a14"/>',
+money:'<path d="M-20-10h40v22h-40z" fill="#d9ceb1"/><path d="M-14-16h28v14h-28z" fill="#76a07a"/><path d="M-20-4L0 6l20-10v16h-40z" fill="#efe7d5"/>',
+crate:'<path d="M-32-22h64v46h-64z" fill="#8a6238"/><path d="M-32-8h64M-32 8h64" stroke="#57391c" stroke-width="3"/><path d="M-22-30h10v12h-10zM-5-30H5v12H-5zM12-30h10v12H12z" fill="#4c8a86"/>',
+key:'<circle cx="-12" r="8" fill="none" stroke="#d9ae4a" stroke-width="5"/><path d="M-4 0h24M12 0v8M19 0v7" stroke="#d9ae4a" stroke-width="4"/><path d="M-22 6l-6 14 10 3 3-14z" fill="#b07a34"/>',
+knife:'<path d="M-24 3L8-5l2 7-32 4z" fill="#dfe6e6"/><path d="M8-7l14-3 2 9-13 4z" fill="#d1a244"/>',
+water:'<ellipse rx="34" ry="9" fill="#4e9a97"/><ellipse rx="22" ry="5" fill="#a3dcd3"/><ellipse rx="9" ry="2" fill="#e9fffa"/>',
+photo:'<path d="M-20-24h40v46h-40z" fill="#6b4022"/><path d="M-15-19h30v36h-30z" fill="#d9ceb1"/><circle cx="-5" cy="-5" r="5" fill="#574b3a"/><circle cx="7" cy="-3" r="5" fill="#857559"/><path d="M-13 17q8-24 14 0zM1 17q7-22 13 0z" fill="#463b2c"/>',
+poker:'<path d="M-28 6L22-6l6-7" stroke="#8b9698" stroke-width="5" fill="none"/><circle cx="-29" cy="6" r="5" fill="#d1a244"/>',
+shoe:'<path d="M-20-8q8 6 18 6 20 2 22 12h-40z" fill="#c27a8e"/><path d="M-20 10h40v4h-40z" fill="#6d3444"/><path d="M-8 14l3 5 3-5M6 14l3 5 2-5" fill="#dff2ee"/>',
+bolt:'<path d="M-24-6h8v14h-8zM-9-6h8v14h-8zM6-6h8v14H6zM21-6h8v14h-8z" fill="#aab4b4"/><path d="M-26-9h12M-11-9H1M4-9h12M19-9h12" stroke="#d8e0e0" stroke-width="5"/>',
+fire:'<path d="M-24-26h48v46h-48z" fill="#3a4040"/><path d="M-16-12h32v24h-32z" fill="#111"/><path d="M-10 12q-4-12 4-16 2 6 5 2 1-6 0-9 12 8 9 23z" fill="#ef8a35"/>',
+pen:'<path d="M-24 8L10-6l4 7-34 13z" fill="#1f6b47"/><path d="M10-6l13-2-9 9z" fill="#d9ae4a"/>',
+hand:'<path d="M-12 18q-6-14-12-20l5-4 8 8-4-22 6-1 4 18 1-21h6l1 21 4-12h6l-3 15 6-10 5 3-9 22q-10 8-24 3z" fill="#9adfd4" opacity=".9"/>',
+jar:'<path d="M-32-22h64v46h-64z" fill="#6b4a2a"/><path d="M-26-16h14v32h-14zM-7-16H7v32H-7zM12-16h14v32H12z" fill="#4c9a94"/><path d="M-27-20h16M-8-20H8M11-20h16" stroke="#d9ceb1" stroke-width="5"/>',
+stone:'<path d="M-24 30v-44q0-20 24-20t24 20v44z" fill="#8c9890"/><path d="M-13-12h26M-13-4h26M-13 4h26M-13 12h26M-13 20h18" stroke="#4c5852" stroke-width="2.500"/>',
+bell:'<path d="M-20 12q8-6 8-20 0-14 12-14t12 14q0 14 8 20z" fill="#b98a35"/><circle cy="16" r="5" fill="#6b4c18"/><path d="M0-22v-10" stroke="#d9ceb1" stroke-width="3"/>'};
+const ico=(k,c='')=>`<svg class="${c}" viewBox="${k=='body'?'-72 -72 144 144':'-38 -38 76 76'}" aria-hidden="true">${P[k]}</svg>`;
+const rain=Array.from({length:46},(_,i)=>{const x=(i*83)%390,y=(i*47)%330-40;return`M${x} ${y}l-3 14`}).join('');
+const sky='<path d="M0 74h14V52h20v14h16V34h22v40h12V48h18v26h22z" fill="#0b1213"/><path d="M40 42h4v5h-4zM56 50h4v5h-4zM88 56h4v5h-4zM18 58h4v5h-4z" fill="#f3cf7a"/>';
+const win=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-6-6h136v92H-6z" fill="#2b1d14"/><path d="M0 0h124v80H0z" fill="#2b5358"/><circle cx="98" cy="20" r="11" fill="#e9efd8"/>${sky}<path d="M62 0v80M0 40h124" stroke="#2b1d14" stroke-width="4"/></g>`;
+const desk=(c)=>`<path d="M126 186h216v12H126z" fill="${c}"/><path d="M134 198h200v32H134z" fill="#0008"/><path d="M134 198h10v40h-10zM324 198h10v40h-10z" fill="${c}"/>`;
+function scene(k){
+ const W={shop:"#5a3b2c",stage:"#6a1f2e",dock:"#2f4346",hotel:"#4a3a55",study:"#2f4a40",archive:"#54472f",precinct:"#3d4a52"}[k];
+ if(k=='lake')return`<path d="M0 0h360v300H0z" fill="#0d2a30"/><circle cx="292" cy="52" r="26" fill="#eef3dc"/><path d="M0 130L60 92l50 30 60-40 70 42 50-24 70 34v20H0z" fill="#081a1d"/><path d="M0 146h360v90H0z" fill="#174a4f"/><path d="M270 156h46M262 168h60M276 182h34M284 196h20" stroke="#dff2dc" stroke-width="3" opacity=".6"/><path d="M186 152v-76l29-44 29 44v76z" fill="#26383a"/><path d="M196 82h38v34h-38z" fill="#0a1516"/><path d="M215 32v-14M209 23h12" stroke="#26383a" stroke-width="4"/><path d="M0 222q90-22 180 0t180-8v86H0z" fill="#232c22"/>`;
+ let extra={shop:`${win(120,30)}<path d="M20 60h84v5H20zM20 146h84v6H20zM20 104h84v5H20z" fill="#2b1a10"/><path d="M28 44h12v16H28zM50 50h20v10H50zM80 40h10v20H80zM26 86h22v18H26zM70 82h12v22H70z" fill="#a9803f" opacity=".7"/>`,
+ stage:`${win(118,36).replace('#2b5358','#3b2a35')}<path d="M0 0h360v24Q340 44 320 24 300 44 280 24 260 44 240 24 220 44 200 24 180 44 160 24 140 44 120 24 100 44 80 24 60 44 40 24 20 44 0 24z" fill="#a32a3e"/><path d="M30 92h66" stroke="#d1a244" stroke-width="4"/>`,
+ dock:`${win(120,34)}<path d="M20 206h96v24H20z" fill="#5d4226"/><path d="M0 14h360M60 14v50M280 14v90" stroke="#16211f" stroke-width="7"/><path d="M280 104q0 14 12 14t12-14" fill="none" stroke="#8b9698" stroke-width="5"/>`,
+ hotel:`${win(20,34)}<path d="M180 40h70v146h-70z" fill="#33263d"/><circle cx="240" cy="116" r="4" fill="#d9ae4a"/><path d="M198 58h34v14h-34z" fill="#d9ae4a"/><text x="215" y="69.500" font-size="12" text-anchor="middle" fill="#221" font-family="Georgia">317</text>`,
+ study:`${win(124,34)}`,
+ archive:`<path d="M8 20h344v130H8z" fill="#2f2415"/>${Array.from({length:66},(_,i)=>`<path d="M${14+(i%22)*15.200} ${28+(i/22|0)*42}h11v32h-11z" fill="${['#8a3b2e','#3e6157','#a9803f','#5b4a6a','#746a55'][i*7%5]}"/>`).join('')}<path d="M8 62h344M8 104h344M8 146h344" stroke="#6b5130" stroke-width="5"/>`,
+ precinct:`${win(124,34)}<path d="M20 206h96v24H20z" fill="#2b3338"/>`}[k];
+ return`<path d="M0 0h360v205H0z" fill="${W}"/>${extra}<path d="M0 205h360v95H0z" fill="#1e1612"/><path d="M0 205h360v4H0z" fill="#0006"/>${desk('#6b4426')}<path d="M232 0h16l90 300H110z" fill="#ffe7a8" opacity=".12"/><path d="M0 0h360v300H0z" fill="url(#vg)"/>`}
+const defs='<defs><radialGradient id="vg" cx=".55" cy=".5" r=".75"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".62"/></radialGradient></defs>';
+function face(f,tell){
+ const h=f.h,H={slick:`<path d="M58 84Q50 30 100 28T142 84Q138 58 116 56 84 62 58 84z" fill="${h}"/>`,
+ bald:`<path d="M57 98q-6-22 4-32 2 16 2 30zM143 98q6-22-4-32-2 16-2 30z" fill="${h}"/>`,
+ curl:`<path d="M54 80Q44 50 66 40 78 22 100 28 126 20 136 42 156 52 146 80 136 58 118 60 96 66 78 58 62 62 54 80z" fill="${h}"/>`,
+ cap:`<path d="M52 66Q52 28 100 28t48 38z" fill="#2f3a3c"/><path d="M44 66h112q-6 12-56 11T44 66z" fill="#1d2526"/><path d="M57 78h6v18h-6zM137 78h6v18h-6z" fill="${h}"/>`,
+ bun:`<circle cx="100" cy="24" r="17" fill="${h}"/><path d="M54 92Q46 34 100 32t46 60Q140 62 100 58 60 62 54 92z" fill="${h}"/>`,
+ wave:`<path d="M54 90Q48 34 104 30T148 96Q160 130 142 142 146 90 128 62 92 70 62 84 58 110 60 142 40 130 54 90z" fill="${h}"/>`,
+ bob:`<path d="M50 118Q40 30 100 30t50 88l-12 4Q142 80 128 62 90 70 64 76 58 90 62 122z" fill="${h}"/>`,
+ long:`<path d="M54 80Q50 32 100 32t46 48q14 44 6 78l-14-6Q146 90 132 64 100 54 68 64 54 90 62 152l-14 6Q40 120 54 80z" fill="${h}"/>`}[f.hs];
+ const back=f.hs=='wave'||f.hs=='bob'||f.hs=='long'?`<path d="M50 80h100l4 70H46z" fill="${h}"/>`:'';
+ return`<svg viewBox="0 0 200 190" class="${tell?'shift':''}" role="img" aria-label="Portrait"><path d="M0 0h200v190H0z" fill="#22383b"/><path d="M0 20l200-34v14L0 34zM0 60l200-34v14L0 74zM0 100l200-34v14L0 114zM0 140l200-34v14L0 154z" fill="#d9e6c4" opacity=".13"/>${back}
+ <path d="M14 190Q20 150 78 142h44q58 8 64 48z" fill="${f.c}"/><path d="M80 130h40v18l-20 20-20-20z" fill="${f.s}"/><path d="M80 134q20 16 40 0v8q-20 16-40 0z" fill="#0003"/>${f.w?`<path d="M74 142l26 30 26-30 8 4-34 44-34-44z" fill="#0003"/>`:`<path d="M76 142l24 22-14 14-18-32zM124 142l-24 22 14 14 18-32z" fill="#e9e3d3"/><path d="M95 163h10l5 27H90z" fill="#7c1f1f"/>`}
+ <path d="M56 84Q56 46 100 46t44 38q0 34-16 50-14 14-28 14t-28-14Q56 118 56 84z" fill="${f.s}"/>
+ ${f.b?`<path d="M57 100q8 14 24 14 19-8 38 0 16 0 24-14-2 24-16 36-14 14-27 14t-27-14Q59 124 57 100z" fill="${h}"/>`:''}
+ <path d="M68 92q10-9 22 0-11 7-22 0zM110 92q12-9 22 0-11 7-22 0z" fill="#fffaf0"/><g class="eyes"><circle cx="80" cy="91.500" r="4.500" fill="#201714"/><circle cx="121" cy="91.500" r="4.500" fill="#201714"/></g>
+ <g class="lids"><path d="M66 84h26v14H66zM108 84h26v14h-26z" fill="${f.s}"/></g>
+ <path d="M66 ${tell?80:82}q12-6 24 ${tell?-3:1}M110 ${tell?77:83}q12-6 24 ${tell?3:-1}" stroke="${f.hs=='bald'||f.h>'#b'?'#6b6259':h}" stroke-width="${f.w?3:5}" fill="none"/>
+ <path d="M101 92q-3 16-6 20 5 4 11 1" stroke="#0005" stroke-width="2.500" fill="none"/>
+ ${f.m?`<path d="M80 124q10-10 20-4 10-6 20 4-10 2-20-1-10 3-20 1z" fill="${h}"/>`:''}
+ <path d="M86 ${tell?131:129}q14 ${tell?-5:5} 28 0" stroke="${f.w?'#a12c36':'#5e2d22'}" stroke-width="${f.w?5:3}" fill="none"/>
+ ${f.g?'<path d="M64 82h28v20H64zM108 82h28v20h-28zM92 90h16" fill="#fff1" stroke="#1b1b1b" stroke-width="3"/>':''}${H}
+ <path d="M100 46q44 0 44 38 0 34-16 50-14 14-28 14 26-20 24-56-2-34-24-46z" fill="#071213" opacity=".42"/>${tell?'<path d="M62 70q-5 8 0 10 5-2 0-10z" fill="#c9ecf0"/>':''}</svg>`}
+
+// ---------- STATE ----------
+const KEY='stillwater1',fresh=()=>({v:'title',cash:0,rep:50,own:{},best:{},open:0,c:0,k:null});
+let S=fresh(),ask=null,link=[],acc={},over='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const C=()=>CASES[S.c],$=i=>document.getElementById(i);
+const newK=()=>({cl:[],q:{},ded:[],chair:0,miss:0,tip:0});
+const clue=id=>{const c=C();if(c.cl[id])return{n:c.cl[id][0],i:c.cl[id][1],t:c.cl[id][4],lab:c.cl[id][5]};if(c.got[id])return{n:c.got[id][0],i:c.got[id][1],t:c.got[id][2]};const d=c.ded.find(d=>d[2]==id);return{n:d[3],i:'note',t:d[4],ded:1}};
+const add=id=>{if(id&&!S.k.cl.includes(id)){S.k.cl.push(id);return true}};
+const rank=()=>S.rep>=90?'Legend':S.rep>=70?'Ace detective':S.rep>=50?'Detective':S.rep>=30?'On thin ice':'Laughing stock';
+const mix=(a,n)=>a.map((x,i)=>[x,i]).sort((p,q)=>((p[1]*7+n*3+2)%5)-((q[1]*7+n*3+2)%5));
+
+// ---------- VIEWS ----------
+const back=(a,l)=>`<div class="top"><button data-a="${a}">${l}</button><span class="sm dim">${S.k&&S.v!='desk'?C().t:''}</span></div>`;
+const clueBtn=(id,a,on)=>{const c=clue(id);return`<button class="clue ${on?'pick':''}" data-a="${a}" data-i="${id}">${ico(c.i)}<span><b>${c.n}</b><span class="sm dim">${c.t}${S.own.kit&&c.lab?' <span class="good">Lab: '+c.lab+'</span>':''}</span></span></button>`};
+const V={
+title:()=>`<div class="art"><svg viewBox="0 0 360 380" role="img" aria-label="A detective by a moonlit lake whose reflection is facing the wrong way"><path d="M0 0h360v380H0z" fill="#123338"/><circle cx="250" cy="82" r="44" fill="#f0f2dc"/><path d="M0 170l60-44 60 30 70-46 80 52 90-34v72H0z" fill="#0a2024"/><path d="M0 196h360v184H0z" fill="#1b575b"/><path d="M212 214h76M200 236h100M218 262h64M226 290h48M236 318h28" stroke="#f0f2dc" stroke-width="5" opacity=".5"/><g id="man"><path d="M92 200q2-62 22-72-10-14 2-26h28q12 12 2 26 22 10 24 72z" fill="#070d0e"/><path d="M96 104q34 12 70 0l-14-8-4-20q-18-8-36 0l-4 20z" fill="#070d0e"/><path d="M108 94q22 6 44 0l-1-6q-21 6-42 0z" fill="#e5533d"/><path d="M166 114l14-3" stroke="#efe7d5" stroke-width="3"/><circle cx="182" cy="110" r="3" fill="#ff8a4a"/></g><g transform="translate(262 400) scale(-1 -1)" opacity=".75"><path d="M92 200q2-62 22-72-10-14 2-26h28q12 12 2 26 22 10 24 72z" fill="#071718"/><path d="M96 104q34 12 70 0l-14-8-4-20q-18-8-36 0l-4 20z" fill="#071718"/><path d="M108 94q22 6 44 0l-1-6q-21 6-42 0z" fill="#5fd3b8"/><circle cx="122" cy="110" r="3" fill="#bff5e6"/><circle cx="138" cy="110" r="3" fill="#bff5e6"/></g><path class="rain" d="${rain}"/></svg></div>
+<h1>Still Water</h1><p>Port Calder, 1951. Eight murders. The first few even make sense.</p><div class="stack"><button class="go" data-a="desk">${S.open||S.k?'Continue':'Start the first case'}</button><button class="mid" data-a="rain">${snd?'Turn rain sound off':'Turn rain sound on'}</button></div>`,
+desk:()=>`<div class="top"><button data-a="home">Title</button><span>$${S.cash} · ${rank()} (${S.rep})</span></div><h2>Your desk</h2><p class="dim">Pick up a case, or spend your pay.</p><div class="stack">${CASES.map((c,i)=>{const b=S.best[i];return`<button data-a="case" data-i="${i}" ${i>S.open?'disabled':''}><b>${i+1}. ${i>S.open?'Sealed file':c.t}</b><br><span class="sm ${b?b.ok?'good':'bad':'dim'}">${b?b.ok?`Solved, ${b.g} of 4 right`:'Wrong person charged. Tap to reopen':i>S.open?'Close the case before it':S.k&&S.c==i?'In progress':'New'}</span></button>`}).join('')}</div><h2 style="margin:28px 0 10px">Upgrades</h2><div class="stack">${Object.entries(SHOP).map(([k,u])=>`<button data-a="buy" data-i="${k}" ${S.own[k]||S.cash<u[1]?'disabled':''}><b>${u[0]}</b> · ${S.own[k]?'Owned':'$'+u[1]}<br><span class="sm dim">${u[2]}</span></button>`).join('')}</div>${S.open||S.k?'<p style="margin-top:28px"><button class="mid" data-a="wipe">Start the whole game over</button></p>':''}`,
+intro:()=>`${back('desk','Desk')}<h2>${C().t}</h2><p class="dim">${C().when}</p><div class="art"><svg viewBox="0 0 360 300">${defs}${scene(C().place)}<path class="rain" d="${rain}"/></svg></div>${C().intro.map(p=>`<p>${p}</p>`).join('')}<button class="go" data-a="scene">Get to work</button>`,
+scene:()=>{const c=C(),n=Object.keys(c.cl),f=n.filter(i=>S.k.cl.includes(i)).length;return`${back('desk','Desk')}<h2>The scene</h2><p class="dim">${f==n.length?"That's everything here. Go and talk to people.":`Tap anything that catches your eye. ${f} of ${n.length} found.`}</p><div class="art"><svg viewBox="0 0 360 300">${defs}${scene(c.place)}${[...n].sort((a,b)=>(b=='body')-(a=='body')).map(i=>{const q=c.cl[i],b=q[1]=='body';return`<g class="hot ${S.k.cl.includes(i)?'seen':''}" data-a="look" data-i="${i}" tabindex="0" role="button" aria-label="${q[0]}" transform="translate(${q[2]} ${q[3]})"><ellipse class="ring" rx="${b?74:32}" ry="${b?30:32}"/>${P[q[1]]}</g>`}).join('')}<path class="rain" style="pointer-events:none" d="${c.place=='lake'||c.place=='dock'?rain:''}"/></svg></div>${S.own.snitch?`<button data-a="tip">${S.k.tip?'<b>Informant:</b> '+c.tip:'Call your informant'}</button>`:''}${nav('scene')}`},
+people:()=>`${back('desk','Desk')}<h2>Who to talk to</h2><p class="dim">Watch their eyes, then check their story against your evidence.</p><div class="stack">${C().who.map((w,i)=>{const d=w.q.filter((q,j)=>S.k.q[i+'-'+j]).length;return`<button class="row" data-a="talk" data-i="${i}">${face(w.f)}<span><b>${w.n}</b><br><span class="sm dim">${w.r}<br>${d} of ${w.q.length} questions asked</span></span></button>`}).join('')}</div>${nav('people')}`,
+talk:()=>{const w=C().who[S.w],q=ask!=null&&w.q[ask.j];let b;
+ if(!q)b=`<h2>${w.n}</h2><p class="dim">${w.r}</p><div class="stack">${w.q.map((q,j)=>{const r=S.k.q[S.w+'-'+j];if(q[8]&&!S.k.cl.includes(q[8])&&!r)return'';return r?`<div class="sm"><b>${q[0]}</b><br><i>“${r=='ok'?q[5]:q[6]}”</i><br><span class="${r=='ok'?'good':'bad'}">${r=='ok'?'Good read':'You misread them'}</span>${r!='ok'&&S.own.chair&&!S.k.chair?`<button data-a="again" data-i="${j}" style="margin-top:6px">Use your second interview here</button>`:''}</div>`:`<button data-a="ask" data-i="${j}">${q[0]}</button>`}).join('')}</div>`;
+ else if(ask.st=='r')b=`<p class="say">“${ask.txt}”</p><p class="${ask.ok?'good':'bad'}">${ask.msg}</p>${ask.got?`<div class="stack" style="margin-bottom:12px">${clueBtn(ask.got,'none')}</div>`:''}<button class="go" data-a="next">Continue</button>`;
+ else if(ask.st=='ev')b=`<h3>What proves it's a lie?</h3><p class="dim sm">“${q[1]}”</p><div class="stack"><button class="mid" data-a="unacc">Back out of the accusation</button>${S.k.cl.map(i=>clueBtn(i,'prove')).join('')}</div>`;
+ else b=`<p class="dim">${q[0]}</p><p class="say">“${q[1]}”</p>${S.own.read?`<p class="sm">${q[2]?'They looked away when they said that.':'They held your eye the whole time.'}</p>`:''}<div class="three"><button data-a="T">Truth<small>believe them</small></button><button data-a="D">Doubt<small>press, no proof</small></button><button data-a="A">Accuse<small>you have proof</small></button></div>${S.c==0&&!Object.keys(S.k.q).length?'<p class="sm dim" style="margin-top:12px">Truth if they seem honest. Doubt if they\'re hiding something but nothing you\'re holding contradicts it. Accuse if a clue proves the lie.</p>':''}`;
+ return`${back(q?'unask':'people',q?'Questions':'People')}<div class="art">${face(w.f,q&&(ask.st=='r'?!ask.ok&&q[2]:q[2]))}</div>${b}${q?'':nav('people')}`},
+notes:()=>{const c=C();return`${back('desk','Desk')}<h2>Notebook</h2><p class="dim">Tap two clues that explain each other, then link them. A bad link costs $10 of your fee. Links found: ${S.k.ded.length} of ${c.ded.length}.</p>${link.length==2?'<button class="go" data-a="link" style="position:sticky;top:8px;z-index:2;margin-bottom:10px">Link these two</button>':''}<div class="stack">${S.k.cl.length?S.k.cl.map(i=>clueBtn(i,'sel',link.includes(i))).join(''):'<p>Nothing yet. Go and search the scene.</p>'}</div>${nav('notes')}`},
+charge:()=>{const c=C(),n=c.who.map(w=>w.n).concat(c.me?['You']:[]),opt=(k,l)=>l.map(([x,i])=>`<button class="${acc[k]===i?'pick':''}" data-a="acc" data-k="${k}" data-i="${i}">${x}</button>`).join('');
+ return`${back('desk','Desk')}<h2>${c.me?'Name the one who opened it':'Make your accusation'}</h2><p class="dim">You get one shot. If you're wrong, the real one walks.</p><h3>Who?</h3><div class="stack" style="margin:8px 0 22px">${opt('who',n.map((x,i)=>[x,i]))}</div><h3>How?</h3><div class="stack" style="margin:8px 0 22px">${opt('how',mix(c.how,S.c))}</div><h3>Why?</h3><div class="stack" style="margin:8px 0 22px">${opt('why',mix(c.why,S.c+1))}</div><h3>What's your best proof?</h3><div class="stack" style="margin:8px 0 22px">${S.k.cl.map(i=>clueBtn(i,'proof',acc.proof==i)).join('')||'<p class="dim">You have no evidence.</p>'}</div><button class="go" data-a="verdict" ${[acc.who,acc.how,acc.why,acc.proof].includes(undefined)?'disabled':''}>Charge them</button>${nav('charge')}`},
+result:()=>{const c=C(),r=S.res;return`<div style="padding-top:28px"><h2>${r.ok?'Case closed':'Wrong call'}</h2><p class="dim">${c.t}</p>${r.ok?c.win.map(p=>`<p>${p}</p>`).join('')+`<p>${['Who','How','Why','Proof'].map((n,i)=>`<span class="${r.m[i]?'good':'bad'}">${n}: ${r.m[i]?'right':'wrong'}</span>`).join(' · ')}</p>`:`<p>${c.me?"“No,” says Baines quietly. “That isn't it, and I think you know it isn't.” The bell rope is still moving.":"It falls apart in front of the judge. Your suspect goes home, and so does the real one. Somewhere in your notebook there's a thing you didn't look at hard enough."}</p>`}<p>Good reads: ${r.reads} of ${r.tot}<br>Paid: $${r.pay}<br>Reputation: ${r.rep>=0?'+':''}${r.rep}</p><div class="stack">${r.ok&&c.me?ENDS.map((e,i)=>`<button data-a="end" data-i="${i}">${e[0]}</button>`).join(''):`${r.ok?'':'<button class="go" data-a="reopen">Reopen the case</button>'}${c.me?'':`<button class="${r.ok?'go':'mid'}" data-a="desk">${r.ok?'Back to your desk':'Live with it and move on'}</button>`}`}</div></div>`},
+end:()=>{const e=ENDS[S.e];return`<div style="padding-top:28px"><h2>${e[0]}</h2><p style="margin-top:16px">${e[1]}</p><p>${e[2]}</p><h3>The end</h3><p class="dim">You finished as: ${rank()}, with ${Object.values(S.best).filter(b=>b.ok).length} of 8 cases solved.</p><div class="stack"><button class="go" data-a="ends">See a different ending</button><button class="mid" data-a="desk">Back to your desk</button></div></div>`}
+};
+const nav=v=>`<nav><div>${[['scene','Scene'],['people','People'],['notes','Notes'],['charge','Accuse']].map(([a,l])=>`<button class="${a==v?'on':''}" data-a="${a}">${l}</button>`).join('')}</div></nav>`;
+const sheet=h=>`<div class="sheet" data-a="shut"><div role="dialog" aria-modal="true">${h}</div></div>`;
+let last='';
+function draw(){document.body.classList.toggle('wet',S.k?S.c>=3:S.open>=4);const y=scrollY,same=last==S.v+(ask?ask.st:'');$('app').innerHTML=V[S.v]();$('over').innerHTML=over;last=S.v+(ask?ask.st:'');scrollTo(0,same?y:0);save()}
+function reply(ok,txt,msg,got){S.k.q[S.w+'-'+ask.j]=ok?'ok':'no';ask={...ask,st:'r',ok,txt,msg,got:ok&&add(got)?got:null}}
+function go(v){S.v=v;ask=null;link=[];over=''}
+
+// ---------- ACTIONS ----------
+const A={
+home(){go('title')},desk(){go('desk')},scene(){go('scene')},people(){go('people')},notes(){go('notes')},charge(){go('charge')},none(){},
+case(i){i=+i;if(i>S.open)return;if(S.k&&S.c==i)return go('scene');const start=()=>{S.c=i;S.k=newK();acc={};go('intro')};
+ if(S.k&&S.k.cl.length){over=sheet(`<h3>Drop ${C().t}?</h3><p>You'll lose your progress on it.</p><div class="stack"><button class="go" data-a="drop" data-i="${i}">Drop it and switch</button><button class="mid" data-a="shut">Keep working on it</button></div>`)}else start()},
+drop(i){S.c=+i;S.k=newK();acc={};go('intro')},
+buy(k){if(!S.own[k]&&S.cash>=SHOP[k][1]){S.cash-=SHOP[k][1];S.own[k]=1}},
+look(i){add(i);const c=clue(i);over=sheet(`${ico(c.i,'big')}<h3 class="mid">${c.n}</h3><p style="margin-top:10px">${c.t}</p>${c.lab?S.own.kit?`<div class="lab"><b>Lab:</b> ${c.lab}</div>`:'<p class="sm dim">A forensics kit could tell you more about this.</p>':''}<button class="go" data-a="shut">Note it down</button>`)},
+shut(){over=''},tip(){S.k.tip=1},
+talk(i){S.w=+i;go('talk')},ask(j){ask={j:+j,st:'q'}},unask(){ask=null},next(){ask=null},unacc(){ask.st='q'},
+again(j){delete S.k.q[S.w+'-'+j];S.k.chair=1;ask={j:+j,st:'q'}},
+T(){const q=C().who[S.w].q[ask.j];q[3]=='T'?reply(1,q[5],'You believed them, and they opened up.',q[7]):reply(0,q[6],'They were hiding something, and now they know you missed it.')},
+D(){const q=C().who[S.w].q[ask.j];if(q[3]=='D')reply(1,q[5],'You pushed, and they gave.',q[7]);else if(q[3]=='A')ask={...ask,st:'r',ok:0,txt:"Prove it.",msg:"They're lying, and something can prove it. This question stays open. Come back with evidence."};else reply(0,q[6],'They were telling the truth. Now they\'re offended.')},
+A(){if(S.k.cl.length)ask.st='ev';else over=sheet('<p>You have no evidence yet. Search the scene first.</p><button class="go" data-a="shut">Okay</button>')},
+prove(i){const q=C().who[S.w].q[ask.j];q[3]=='A'&&q[4].includes(i)?reply(1,q[5],'Caught in the lie.',q[7]):reply(0,q[6],q[3]=='A'?"They were lying, but that doesn't prove it.":"That doesn't prove anything, and they've stopped talking.")},
+sel(i){link=link.includes(i)?link.filter(x=>x!=i):[...link,i].slice(-2)},
+link(){const d=C().ded.find(d=>link.includes(d[0])&&link.includes(d[1]));if(d&&!S.k.ded.includes(d[2])){S.k.ded.push(d[2]);add(d[2]);over=sheet(`<h3>${d[3]}</h3><p style="margin-top:10px">${d[4]}</p><button class="go" data-a="shut">Got it</button>`)}else if(d)over=sheet('<p>You already worked that one out.</p><button class="go" data-a="shut">Okay</button>');else{S.k.miss++;over=sheet('<p>You stare at them for a while. Nothing. That\'s $10 of your fee gone.</p><button class="go" data-a="shut">Try something else</button>')}link=[]},
+acc(i,k){acc[k]=+i},proof(i){acc.proof=i},
+verdict(){const c=C(),m=[acc.who==c.sol,acc.how==0,acc.why==0,c.proof.includes(acc.proof)],ok=m[0],g=m.filter(Boolean).length,reads=Object.values(S.k.q).filter(x=>x=='ok').length,tot=c.who.reduce((n,w)=>n+w.q.length,0);
+ const full=ok?Math.max(40,50+g*20+reads*10+S.k.ded.length*20-S.k.miss*10):20,b=S.best[S.c],pay=Math.max(0,full-(b?b.pay:0));
+ let rep=ok?(b&&b.ok?0:g*3):(b?0:S.own.paper?-7:-14);const r0=S.rep;S.rep=Math.max(5,Math.min(100,S.rep+rep));rep=S.rep-r0;S.cash+=pay;
+ if(!b||g>b.g||ok&&!b.ok)S.best[S.c]={ok:ok||!!(b&&b.ok),g:ok?g:0,pay:Math.max(full,b?b.pay:0)};else b.pay=Math.max(full,b.pay);
+ S.res={ok,m,reads,tot,pay,rep};S.open=Math.max(S.open,Math.min(7,S.c+1));S.k=null;acc={};go('result')},
+reopen(){S.k=newK();acc={};go('intro')},
+end(i){S.e=+i;go('end')},ends(){go('result')},
+wipe(){over=sheet('<h3>Start over?</h3><p>This erases every case, all your cash and your upgrades.</p><div class="stack"><button class="go" data-a="wiped">Erase it all</button><button class="mid" data-a="shut">Never mind</button></div>')},
+wiped(){S=fresh();acc={};over='';ask=null},
+rain(){toggle()}
+};
+let snd=null;
+function toggle(){try{if(snd){snd.close();snd=null;return}const x=new(window.AudioContext||webkitAudioContext)(),b=x.createBuffer(1,x.sampleRate*3,x.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=900;g.gain.value=.07;s.connect(f);f.connect(g);g.connect(x.destination);s.start();snd=x}catch(e){snd=null}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;if(t.classList.contains('sheet')&&e.target!=t)return;A[t.dataset.a](t.dataset.i,t.dataset.k);draw()});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('g.hot')){e.preventDefault();A.look(e.target.closest('g.hot').dataset.i);draw()}if(e.key=='Escape'&&over){over='';draw()}});
+function boot(d){let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s&&V[s.v]){S={...fresh(),...s};if(d&&d.acc)acc=d.acc}if(!S.k&&['intro','scene','people','talk','notes','charge'].includes(S.v))S.v='desk';draw()}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S,acc}));
+let up=0;const once=d=>{if(!up){up=1;boot(d)}};
+if(hot&&hot.ready){try{hot.ready(once)}catch(e){}setTimeout(()=>once(),1200)}else once(hot&&hot.data);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

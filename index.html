@@ -23,6 +23,8 @@ button:disabled{opacity:.5;cursor:default}
 .top button{width:auto;min-height:44px}
 .stack{display:grid;gap:10px}
 .px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}.art .px{display:block;width:100%;height:auto}
+#fade{position:fixed;inset:0;z-index:9;background:#000;opacity:0;display:none;place-content:center;text-align:center;padding:24px;transition:opacity .4s steps(7)}#fade.on{display:grid}#fade.blk{opacity:1}#fade>*{opacity:0;margin:6px 0}#fade.txt>*{opacity:1;transition:opacity .5s steps(5)}#fade h2{font-size:42px;color:var(--acc)}#fade p{color:var(--dim)}
+.zoom{display:block;width:calc(100% + 36px);margin:-20px -18px 16px;height:auto}
 .spot{position:absolute;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;min-height:0;padding:0}
 .art{position:relative;display:block;width:calc(100% + 32px);margin:0 -16px 14px;background:#000}
 .art svg{display:block;width:100%;height:auto}
@@ -45,7 +47,7 @@ nav button{text-align:center;padding:6px 0;font-size:20px}nav .on{background:var
 .good{color:#8fe0b4}.bad{color:#ff9b87}
 @media(prefers-reduced-motion:reduce){.sheet>div{animation:none}}
 </style></head><body>
-<div id="app"></div><div id="over"></div>
+<div id="app"></div><div id="over"></div><div id="fade"></div>
 <script>
 // ---------- STORY DATA ----------
 // clue: [name, icon, x, y, text, lab?]   question: [ask, answer, tell, verdict T/D/A, evidence[], right, wrong, gives?, need?]
@@ -55,7 +57,7 @@ intro:["Port Calder. Rain since nine o'clock. Silas Grubb, pawnbroker, is dead o
 "Captain Dray slides you the file and signs you onto it with his right hand. His left drums on the desk, four fingers and a stump where the ring finger used to end. “Quick one, Quill,” he says. “Try to enjoy it.”",
 "Sergeant Baines holds the door. “You've buttoned your coat backwards again,” she says. You always do."],
 cl:{body:["Silas Grubb","body",190,245,"Hit once, from behind. His wristwatch smashed when he fell and stopped at 10:40."],
-candle:["Brass candlestick","candle",78,128,"Tagged 14-C and sitting neatly on shelf 14-C. Somebody wiped it clean, but there's a dark trace under the rim.","The trace is blood, and it's Grubb's. This is the weapon. The killer took time to put it back in its proper place."],
+candle:["Brass candlestick","candle",78,128,"Heavy, with a six-sided base. Tagged 14-C and sitting neatly on shelf 14-C. Somebody wiped it clean, but there's a dark trace under the rim.","The trace is blood, and it's Grubb's. This is the weapon. The killer took time to put it back in its proper place."],
 ledger:["Shop ledger","book",238,170,"A page lists nine diamond rings. In the margin, in Grubb's shaky hand: “Glass. ALL glass. Who had them last?”"],
 paper:["Tonight's Herald","paper",168,172,"Front page: RIALTO GOES DARK. A projector fire on Monday has shut the picture house until Friday."],
 tin:["Supper tin","tin",290,172,"Beef stew, still warm at 11:15. “V.G.” is scratched into the lid."],
@@ -86,10 +88,11 @@ win:["Leo folds before you finish the sentence. He'd been selling the real stone
 "On the way out you notice the stopped clock again. You wind it. It ticks twice and stops at 3:17."]},
 
 {t:"Curtain Call",place:"stage",when:"Thursday, October 18, 1951",
-intro:["Dahlia Fontaine, the biggest voice in Port Calder, walked on stage at the Orpheum at 9:10. She fell at 9:15, halfway through a high note. Poison.",
+intro:["Dahlia Fontaine, the biggest voice in Port Calder, walked on stage at the Orpheum at 9:10. She fell at 9:15, halfway through a high note. They carried her back here. The doctor says poison.",
 "Two champagne glasses are sitting in her dressing room. The papers have already decided it was the champagne.",
 "There's a bedsheet hung over her mirror. Baines goes to pull it down. You find you'd rather she didn't."],
-cl:{glass:["Two champagne glasses","glass",150,170,"Both empty. Lipstick on one. Hal Dorn, the stage manager, drank the other at nine o'clock. He's standing outside, perfectly healthy."],
+cl:{body:["Dahlia Fontaine","body",190,245,"Blue lips. Tiny red specks at the back of her throat, as fine as mist. No other marks on her."],
+glass:["Two champagne glasses","glass",150,170,"Both empty. Lipstick on one. Hal Dorn, the stage manager, drank the other at nine o'clock. He's standing outside, perfectly healthy."],
 spray:["Throat spray","bottle",205,172,"Dahlia used it before every entrance. There's a harsh, bitter smell around the nozzle.","The spray is full of poison. The champagne tests clean."],
 contract:["Contract","paper",262,172,"Dahlia's deal with the Orpheum ends FRIDAY. Scrawled across it, dated last week: “She's really leaving. A.P.”"],
 policy:["Insurance policy","book",92,250,"Pays the Orpheum $50,000 if Dahlia dies. In small print: “only while under contract.”"],
@@ -120,15 +123,15 @@ win:["Pryce asks if he can finish his cigar first. He can't.",
 "You're last out of the dressing room. The sheet has slipped off the mirror. You straighten your hat. For half a second, the you in the glass doesn't."]},
 
 {t:"Night Freight",place:"dock",when:"Saturday, November 3, 1951",
-intro:["Big Tom Kessel ran the night crew on Pier Nine. Somebody put one bullet in him at two in the morning.",
+intro:["Big Tom Kessel ran the night crew on Pier Nine. Somebody killed him at two in the morning.",
 "There's a revolver next to his hand with the initials W.R. engraved on it. Walt Rourke, the union man, is already in cuffs. Everybody's very pleased with themselves.",
 "“That's convenient,” says Baines. You've worked with her six years. That's her least favourite word."],
-cl:{gun:["Engraved revolver","gun",286,256,"Walt Rourke's gun, W.R. on the grip. Six chambers, and six live rounds still sitting in them.","No powder in the barrel. This gun hasn't been fired in months."],
-shell:["Spent casing","shell",92,255,"One empty casing by the door. It's the kind an automatic pistol spits out. Revolvers keep theirs inside."],
+cl:{gun:["Engraved revolver","gun",286,256,"Walt Rourke's gun, W.R. on the grip. A big .45 with six chambers, and six live rounds still sitting in them.","No powder in the barrel. This gun hasn't been fired in months."],
+shell:["Spent casing","shell",92,255,"One empty casing by the door. It's 9mm, the kind an automatic pistol spits out. Revolvers keep theirs inside."],
 manifest:["Shipping manifest","paper",190,168,"Twelve crates listed as “EMPTY.” Approved with Inspector Harrow's personal seal and TONIGHT'S date. The wax is still soft."],
 envelope:["Envelope of cash","money",300,190,"Fifty dollars, tucked behind the watchman's kettle. The envelope is Customs Office stationery."],
 crate:["Open crate","crate",70,180,"Marked EMPTY. It's packed with sealed jars of dark water. Every label says the same thing: OLD CALDER.","Fresh water, not sea water. It's freezing cold. It won't warm up."],
-body:["Tom Kessel","body",168,245,"Shot once from close up. A crowbar is under him. He'd just opened a crate."]},
+body:["Tom Kessel","body",168,245,"One small round hole in his chest, powder burns on his shirt. Splinters in his palms. He'd just levered open a crate."]},
 got:{auto:["Customs men carry automatics","note","Gus says every customs inspector is issued an automatic pistol."],
 stolen:["The stolen revolver","note","Walt reported the gun stolen a week ago. He filed the report at the Customs Office, which runs the lockers."],
 paid:["Gus was paid off","note","Gus says a customs man gave him fifty dollars to leave the gate open and stay in his hut."],
@@ -156,7 +159,7 @@ win:["They find the automatic in Harrow's desk, one round short. He won't say wh
 intro:["Julian Thorne, banker, is dead in Room 317 of the Meridian Hotel. The door was locked. The maid had to use her passkey. His room key was sitting on the dresser.",
 "The doctor puts it at one in the morning, give or take ten minutes.",
 "The night clerk says Thorne walked through the lobby at two."],
-cl:{body:["Julian Thorne","body",150,245,"Stabbed once with a letter opener. He knew whoever it was. Two whiskies poured, no struggle. Thin old scar on his left cheek."],
+cl:{body:["Julian Thorne","body",150,245,"One thin, narrow stab wound. Two whiskies poured, no struggle. He knew whoever it was. Thin old scar on his left cheek."],
 key:["Key on the dresser","key",222,170,"Everyone took it for Thorne's key, because it was in Thorne's room. The brass tag is worn. It reads 315.","It turns the lock on 315 next door. It doesn't fit this room at all."],
 register:["Hotel register","book",282,172,"Room 315, checked in yesterday, paid cash: “D. Price.” The D has an odd double loop. The last line on the page, at 2:00 a.m., is written backwards."],
 loan:["Bank papers","paper",172,174,"An audit. $80,000 missing from Thorne & Pike. A line at the bottom, signed Desmond Pike. The D has a double loop."],
@@ -189,7 +192,7 @@ win:["Pike still has the key to 317 in his coat. He forgot it was there. He'd ki
 intro:["Julian Thorne has been in a drawer at the morgue for ten days. You checked this morning. He's still there.",
 "He's also on the carpet in his own study, across town, dead since last night.",
 "“One of them's a twin,” says Captain Dray on the phone. There's no twin. You pulled the birth records yourself. Baines isn't making jokes any more."],
-cl:{body:["The second Thorne","body",165,245,"Same face, same height. His wedding ring is on his right hand. The scar is on his RIGHT cheek. He drowned. The carpet under him is dry.","His lungs are full of cold fresh water. His heart is on the wrong side of his chest."],
+cl:{body:["The second Thorne","body",165,245,"Same face, same height. His wedding ring is on his right hand. The scar is on his RIGHT cheek. Blue lips and lake water in his mouth. His clothes and the carpet are dry.","His lungs are full of cold fresh water. His heart is on the wrong side of his chest."],
 photo:["Wedding photograph","photo",80,108,"Julian and Celeste, 1940. Ring on his left hand. Scar on his LEFT cheek."],
 mirror:["Smashed mirror","mirror",285,92,"Floor to ceiling, broken by one hard blow from the room side. The bits of glass left in the frame are wet."],
 poker:["Fire poker","poker",60,250,"Cast iron. Silver flecks at the tip."],
@@ -221,7 +224,7 @@ win:["The district attorney reads your report twice. Then he explains, slowly, t
 intro:["Thirty years ago the city needed a reservoir, so it flooded a valley. There was a town in the valley. Old Calder.",
 "Ezra Loom kept the city records. He phoned you at 8:50 last night. “I've found the page,” he said. “He's on his way up in the lift.” By nine he was under a fallen bookcase.",
 "Captain Dray hands you the file himself this time. He holds it out with his left hand. He's smiling. “An accident,” he says. “Surely.”"],
-cl:{body:["Ezra Loom","body",175,248,"Crushed at nine o'clock by a bookcase that had stood there for forty years."],
+cl:{body:["Ezra Loom","body",175,248,"Found under a bookcase that had stood there for forty years. One long straight bruise across his shoulders. He never put his hands up."],
 bolts:["Four bolts","bolt",268,254,"The bookcase was bolted to the wall. The bolts are in a neat little row on the floor. Somebody undid them."],
 order:["Flood order, 1921","paper",212,172,"“Gates opened 3:17 a.m. Evacuation complete? NO. 41 residents remaining.” The signature page is missing."],
 burnt:["Burnt scrap","fire",60,235,"From the stove. Most of a page, gone. What's left reads: “...proceed regardless. Signed, H. Cra”"],
@@ -251,10 +254,10 @@ win:["Crane resigns in the morning and is arrested at lunch. The Herald prints a
 "You read the list that night, in your dark apartment with no mirrors in it. You find the smudged one, the child aged nine. You tilt it to the lamp. It says QUILL."]},
 
 {t:"The Evidence Room",place:"precinct",when:"Wednesday, December 12, 1951",
-intro:["Sergeant Pell guarded the evidence room for nineteen years. This morning he was found behind his counter. Drowned. The floor's dry.",
+intro:["Sergeant Pell guarded the evidence room for nineteen years. This morning he was found dead behind his counter. His mouth's full of water. The floor's dry.",
 "The building was locked all night. Three people were signed in: Captain Dray, Sergeant Baines and Dr. Wick.",
 "So one of your friends isn't your friend. You know the rules by now. They come out of glass and water. And they come out backwards."],
-cl:{body:["Sergeant Pell","body",170,248,"Drowned standing up. In his fist there's a page torn off the counter pad: “he had the wrong hand”."],
+cl:{body:["Sergeant Pell","body",170,248,"Green silt in his mouth. Wet marks on his shoulder. In his fist there's a page torn off the counter pad: “he had the wrong hand”."],
 hand:["Wet handprint","hand",205,168,"A right hand, pressed on the counter in lake water. The ring finger is missing its tip."],
 photo:["Retirement photo","photo",82,105,"Captain Dray at Pell's birthday party last year, holding up a cake. His LEFT ring finger is missing its tip."],
 log:["Duty log","book",262,172,"Last entry, 3:02 a.m.: “A. Dray.” The ink's smeared all the way along, the way it smears when a left-handed man writes."],
@@ -382,7 +385,7 @@ function sprite(k){if(PC[k])return PC[k];const g=new G(64,48),o=(f)=>(...a)=>f(a
 
 // ----- faces, 80x80 -----
 const FC={};
-function face(f,fr,tell){const id=[f.s,f.h,f.hs,f.c,f.w,f.m,f.b,f.g,f.k,f.z,fr,tell].join();if(FC[id])return FC[id];
+function face(f,fr,tell,raw){const id=[raw,f.s,f.h,f.hs,f.c,f.w,f.m,f.b,f.g,f.k,f.z,fr,tell].join();if(FC[id])return FC[id];
  const bg=new G(80,80),g=new G(80,80),S=ramp(f.s),H=ramp(f.h),C=ramp(f.c),B=ramp(f.z?'#2f8a80':'#35636c'),w=f.w,old=hx(f.h)[2]>140&&hx(f.h)[0]>140,kid=f.k;
  bg.f(0,0,80,80,(x,y)=>tone(B,.1+((y+x*.4)%17<8?.3*(1-x/105):0)+.08*(1-y/80),x,y,.7));
  const dx=x=>x-39.5,ht=(x,y,s=.5)=>tone(H,s-dx(x)*.014+((x*5+(y/3|0)*3)%7<2?-.12:0)+(y>13&&y<18?.17:0),x,y,.35);
@@ -434,7 +437,7 @@ function face(f,fr,tell){const id=[f.s,f.h,f.hs,f.c,f.w,f.m,f.b,f.g,f.k,f.z,fr,t
  if(tell&&!f.z){g.r(27,30,2,3,'#bfeaf0');g.p(27,29,'#bfeaf0');g.p(27,31,'#fff')}
  // coloured rim light on the dark side
  const s=g.a.slice();for(let y=4;y<80;y++)for(let x=40;x<80;x++)if(s[y*80+x]&&!s[y*80+x+1])for(let i=0;i<2;i++)if(s[y*80+x-i])g.p(x-i,y,mixc(s[y*80+x-i],f.z?'#aaffe6':'#e8604a',i?.3:.62));
- g.out(INK);bg.put(g,0,0);
+ if(raw)return FC[id]=g;g.out(INK);bg.put(g,0,0);
  if(f.z){const o=bg.a.slice();for(let y=0;y<80;y++){const k=Math.round(Math.sin(y*.55)*1.3);for(let x=0;x<80;x++)bg.p(x,y,mixc(o[y*80+Math.max(0,Math.min(79,x+k))],'#2f9a90',y%7==0?.45:.16))}}
  return FC[id]=bg.cv()}
 
@@ -488,7 +491,9 @@ const place=(k,clues)=>`<div class="art"><canvas class="px" data-scene="${k}" ${
 let tick=0;
 function paint(first){document.querySelectorAll('canvas.px').forEach(c=>{const t=c.getContext('2d'),d=c.dataset;
  if(d.ico){if(!first)return;const s=sprite(d.ico),w=s.x1-s.x0+1,h=s.y1-s.y0+1,m=Math.max(w,h,24);c.width=c.height=m;t.drawImage(s.c,s.x0,s.y0,w,h,(m-w)>>1,(m-h)>>1,w,h)}
- else if(d.face){const[f,tell,big]=FL[d.face];if(!first&&!big)return;const n=tick%44;let fr='';if(big){if(tick-born<20&&big==2)fr=(tick>>1)%2?'talk':'';else if(tell){const e=tick%22;fr=e<5?'':e<9?'L':e<12?'R':e<15?'':e<18?'L':e==20?'blink':''}else if(n==30||n==31)fr='blink'}t.drawImage(face(f,fr,tell?1:0),0,0)}
+ else if(d.face){const[f,tell,big]=FL[d.face];if(!first&&!big)return;const n=tick%44;let fr='';if(big){if(tick-born<20&&big==2){fr=(tick>>1)%2?'talk':'';if(tick%2==0&&!TR)sfx('say',f.w,f.z)}else if(tell){const e=tick%22;fr=e<5?'':e<9?'L':e<12?'R':e<15?'':e<18?'L':e==20?'blink':''}else if(n==30||n==31)fr='blink'}t.drawImage(face(f,fr,tell?1:0),0,0)}
+ else if(d.zoom){if(!first)return;const z=zoom(...d.zoom.split('-'));c.width=z.width;c.height=z.height;t.drawImage(z,0,0)}
+ else if(d.body){t.drawImage(corpse(d.body),0,0);EX[d.body].sp.forEach((s,i)=>{if(!S.k)return;if(!(S.k.ex||[]).includes(i)){const n=(tick+i*8)%24,q=n<4?n>>1:n<8?(7-n)>>1:-1;t.fillStyle='#fff';t.globalAlpha=.75;[[-9,-9,1,1],[9,-9,-1,1],[-9,9,1,-1],[9,9,-1,-1]].forEach(([x,y,u,v])=>{t.fillRect(s[1]+x-(u<0?3:0),s[2]+y,4,1);t.fillRect(s[1]+x,s[2]+y-(v<0?3:0),1,4)});t.globalAlpha=1;if(q>=0){t.fillRect(s[1]+9-q,s[2]-9,q*2+1,1);t.fillRect(s[1]+9,s[2]-9-q,1,q*2+1)}}else{t.fillStyle='#5fe0a0';t.fillRect(s[1]+7,s[2]-8,1,1);t.fillRect(s[1]+8,s[2]-7,1,1);t.fillRect(s[1]+9,s[2]-8,1,1);t.fillRect(s[1]+10,s[2]-9,1,1)}})}
  else if(d.scene){const s=scene(d.scene);t.drawImage(s.c,0,0);const R=s.rain;if(R){t.save();t.beginPath();t.rect(...R);t.clip();t.fillStyle=s.out?'#a9d0dc88':'#b5dce8aa';for(let i=0;i<(s.out?70:26);i++){const x=R[0]+((rnd(i)*R[2]*1.2-tick*1.5)%(R[2]*1.2)+R[2]*1.2)%(R[2]*1.2),y=R[1]+(rnd(i+50)*R[3]+tick*(7+i%3))%R[3];t.fillRect(x|0,y|0,1,3);t.fillRect((x|0)-1,(y|0)+3,1,2)}t.restore()}
   if(!s.out)for(let i=0;i<9;i++){const y=30+(rnd(i+3)*110+tick*.25)%110;t.fillStyle='#ffe9a066';t.fillRect((92+(rnd(i)-.5)*y*.7+Math.sin(tick*.06+i)*3)|0,y|0,1,1)}
   if(d.scene=='lake')for(let i=0;i<16;i++)if((tick+i*5>>2)%4==0){t.fillStyle='#b5ece0';t.fillRect(rnd(i)*170|0,108+rnd(i+9)*36|0,4+i%4,1)}
@@ -497,13 +502,109 @@ function paint(first){document.querySelectorAll('canvas.px').forEach(c=>{const t
    else{t.fillStyle='#5fe0a0';const u=(x|0)+p.x1-33,v=(y|0)+p.y0-24;t.fillRect(u,v,1,1);t.fillRect(u+1,v+1,1,1);t.fillRect(u+2,v,1,1);t.fillRect(u+3,v-1,1,1)}})}}})}
 let born=0;setInterval(()=>{if(document.hidden)return;tick++;paint()},matchMedia('(prefers-reduced-motion:reduce)').matches?400:110);
 
+// ---------- BODY EXAMS ----------
+// sp: [name, x, y on the 180x200 body, close-up kind or '', what you notice]. opts: [name, icon, detail], first one is right.
+const EX={
+0:{f:{s:'#dcc0ab',h:'#b5b0a5',hs:'bald',c:'#6a5a44',b:1},mark:'hex',sp:[["Head wound",83,25,'hex',"One blow. It's left a clean dent with six straight edges, about as wide as a coaster."],["Left wrist",134,144,'',"His watch smashed when he fell. It stopped at 10:40."],["Collar",90,88,'',"No scuffs, no torn buttons. Nobody grabbed him. He'd turned his back on somebody he knew."]],
+ask:"What made that wound?",opts:[["Brass candlestick",'candle',"Heavy, six-sided base"],["Supper tin",'tin',"Round, thin metal"],["Wall clock",'clock',"Round, wood and glass"],["A fall against the desk",'crate',"One long straight edge"]],ok:"Six sides. The candlestick has a six-sided base, and it's an exact match.",no:"Look at the edges of that dent again. How many are there?",c:"Killed by one blow from the six-sided base of the brass candlestick."},
+1:{f:{s:'#94664f',h:'#1b1210',hs:'wave',c:'#a83250',w:1},mark:'lips',sp:[["Mouth",90,57,'spray',"Her lips have gone blue. The back of her throat is covered in tiny red specks, as fine as mist. Her tongue's fine."],["Neck",90,76,'',"No bruises and no marks. Nobody laid a hand on her."],["Hands",46,150,'',"No pricks or scratches. Her gloves are still clean."]],
+ask:"How did the poison get in?",opts:[["Sprayed into her throat",'bottle',"Would land as a fine mist"],["In her drink",'glass',"Would burn the tongue and lips first"],["A poisoned pin",'dress',"Would leave a prick mark"],["Smoke",'cigar',"Would leave soot in the nose"]],ok:"Specks like mist, and a clean tongue. She didn't drink this. It was sprayed.",no:"If that were true there'd be other marks. Look in her mouth again.",c:"The poison went in as a fine mist at the back of the throat. She didn't drink it."},
+2:{f:{s:'#cfa48c',h:'#3a2518',hs:'slick',c:'#54623f',b:1},mark:'hole',sp:[["Chest wound",82,112,'hole',"One small round hole, with a ring of black powder on the cloth. Fired from very close. It's narrow, 9mm or so."],["Hands",134,152,'',"Splinters in his palms. He'd been levering something open."],["Head",90,26,'',"Not a mark on it. Nobody hit him first."]],
+ask:"What killed him?",opts:[["A 9mm automatic",'shell',"Small, narrow bullet"],["A .45 revolver",'gun',"Big, wide bullet"],["The crowbar",'poker',"Blunt, no hole"],["A cargo hook",'knife',"A long tear"]],ok:"Too small for that .45 lying next to him. This came from a 9mm automatic.",no:"Look at the size of the hole again, and what's around it.",c:"Shot from close range with a 9mm automatic. The .45 revolver beside him makes a much bigger hole."},
+3:{f:{s:'#d5b7a4',h:'#4a3324',hs:'slick',c:'#3f4560'},mark:'slit',scar:1,sp:[["Chest wound",82,112,'slit',"A single narrow slit, thin as a coin, the same width all the way. Hardly any blood on the cloth."],["Hands",46,152,'',"No cuts on them. He never put his hands up. He wasn't expecting it."],["Face",104,54,'',"A thin old scar on his left cheek, long healed. Remember that."]],
+ask:"What made that wound?",opts:[["Letter opener",'knife',"Thin, narrow, no cutting edge"],["Kitchen knife",'poker',"Wide at one end of the cut"],["Broken whisky glass",'glass',"Ragged edges"],["Scissors",'key',"Two cuts side by side"]],ok:"Thin and even. That's a letter opener, and it matches the one on the floor.",no:"A cut like that would look different. Check the shape again.",c:"Stabbed once with a letter opener, by somebody he wasn't afraid of."},
+4:{f:{s:'#b9bfc0',h:'#4a3324',hs:'slick',c:'#3f4560'},mark:'wet',scar:-1,sp:[["Mouth",90,57,'drown',"Blue lips, and a thin line of water running out of the corner. It's freezing. It smells like a lake."],["Clothes",90,115,'',"Bone dry. So is his hair, and so is the carpet."],["Face",74,54,'',"The scar's on his RIGHT cheek. Ten days ago it was on the left."],["Right hand",46,152,'',"His wedding ring is on the wrong hand."]],
+ask:"How did he die?",opts:[["He drowned",'water',"Water in the lungs, blue lips"],["Hit with the poker",'poker',"Would leave a dent"],["Cut by the glass",'mirror',"Would leave cuts"],["Poisoned",'bottle',"Would leave burns in the mouth"]],ok:"He drowned. In a dry suit, on a dry carpet, a mile from any water.",no:"There's no mark for that anywhere on him. Forget what's possible. What do you see?",c:"He drowned standing up, in a dry room, in dry clothes."},
+5:{f:{s:'#a27a64',h:'#c4c0b5',hs:'bald',g:1,c:'#6a5636'},mark:'edge',sp:[["Shoulders",70,92,'edge',"One long, dead straight bruise across both shoulders, with splinters of varnish in the cloth."],["Head",90,24,'',"No wound. Nobody knocked him out beforehand."],["Hands",134,152,'',"Clean palms. If he'd seen it coming, he'd have tried to hold it off. He had his back to it."]],
+ask:"What killed him?",opts:[["The bookcase, from behind",'book',"A long straight edge"],["A blow to the head first",'poker',"Would leave a head wound"],["A fall off the ladder",'crate',"Scraped hands, broken arms"],["The fountain pen",'pen',"A small deep hole"]],ok:"It was the bookcase, and he was standing with his back to it. Somebody was in front of him, keeping him talking.",no:"That would've left a different mark. Look at his shoulders and hands again.",c:"The bookcase came down on him from behind while somebody kept him talking."},
+6:{f:{s:'#b8b9b8',h:'#8f8a84',hs:'slick',m:1,c:'#34496e'},mark:'print',sp:[["Shoulder",116,92,'print',"Wet marks on his uniform, from somebody holding him in place. A right hand. The ring finger is too short."],["Mouth",90,57,'drown',"Blue lips. Lake water, with a little green silt in it."],["Left hand",134,152,'',"His fist is shut tight around a scrap of paper: “he had the wrong hand”."]],
+ask:"What killed him?",opts:[["Water from the lake jars",'jar',"Cold, with green silt"],["The washroom sink",'tin',"Clear tap water, smells of soap"],["Poisoned coffee",'glass',"Would burn his mouth"],["Strangled",'hand',"Bruises on the neck"]],ok:"Green silt. That's lake water, and there's only one place in this building to get it: the jars he was guarding.",no:"Check what's in his mouth again. It isn't what you'd get from that.",c:"Drowned in lake water from the evidence jars, held still by a right hand with a short ring finger."}};
+const bodyF=i=>({...EX[i].f});
+function markAt(g,k){const D='#5a1624',M='#8a2a38',B='#6a4a78';
+ if(k=='hex'){g.r(80,20,7,1,B);g.r(80,30,7,1,B);g.l(80,20,77,25,B);g.l(77,25,80,30,B);g.l(86,20,89,25,B);g.l(89,25,86,30,B);g.r(80,22,7,7,M);g.r(82,24,3,3,D)}
+ if(k=='hole'){for(let i=0;i<40;i++){const a=rnd(i)*7,r=2+rnd(i+40)*5;g.p(82+Math.cos(a)*r,112+Math.sin(a)*r,'#1c1a24')}g.r(80,111,4,3,M);g.r(81,111,2,2,INK)}
+ if(k=='slit'){g.r(81,107,3,10,M);g.r(82,108,1,8,INK)}
+ if(k=='lips'||k=='wet'||k=='print')g.r(86,56,8,2,'#4a5a90'),g.r(86,58,8,1,'#7a90c0');
+ if(k=='wet'||k=='print'){[[94,58],[95,60],[95,62],[96,64],[96,66]].forEach(([x,y])=>g.r(x,y,1,2,'#aee8f0'))}
+ if(k=='print'){g.r(110,90,9,7,'#5a86a0');g.r(110,84,2,6,'#5a86a0');g.r(113,83,2,7,'#5a86a0');g.r(116,87,2,3,'#5a86a0');g.r(119,86,2,5,'#5a86a0');g.r(106,92,4,2,'#5a86a0')}
+ if(k=='edge'){g.r(50,90,80,1,'#c9a878');g.r(50,91,80,2,'#3a2230');for(let i=0;i<9;i++)g.r(54+i*8+rnd(i)*4,93+rnd(i+3)*3,2,1,'#c08a4c')}}
+const BC={};
+function corpse(i){if(BC[i])return BC[i];const e=EX[i],f=bodyF(i),g=new G(180,200),C=ramp(f.c),S=ramp(f.s),R=ramp({2:'#5a4a3e',6:'#565c66',4:'#6b3340',1:'#7a5030'}[i]||'#5f3f2a');
+ g.f(0,0,180,200,(x,y)=>{const b=x/15|0;return x%15<1?R[0]:(y+b*37)%74<1?R[0]:R[(rnd(b)>.5?2:1)+((x*3+(y>>3))%11<1?-1:0)]});
+ g.f(26,8,128,192,(x,y)=>((x-90)/62)**2+((y-104)/104)**2<1&&bay(x,y)<.22?'#0d0a16':null);
+ const b=new G(180,200),fold=(x,y)=>((x*2+y)%23<1?-.14:0)+(y%31<1?-.1:0);
+ for(const s of[-1,1]){b.f(s<0?28:92,64,60,86,(x,y)=>{const d=x-(89.5+s*(30+Math.min(14,(y-64)*.24+Math.sqrt(y-64)*.55))),w=9.2-(y-64)*.03;return y<70&&Math.abs(d)>w-(70-y)?null:Math.abs(d)<w?tone(C,.55-d*.03-s*.08+fold(x,y),x,y):null});
+  b.r(90+s*45-6,146,12,3,f.w?S[4]:'#e6e0d0');const hx0=90+s*45-5;b.f(hx0,149,11,14,(x,y)=>{const u=x-hx0;if(y>158&&u%3==2)return S[0];if(y>160&&(u<2||u>8))return null;return tone(S,.62-u*.03,x,y)})}
+ b.f(52,76,76,124,(x,y)=>{const d=x-89.5,h=36.5-Math.min(7.5,Math.max(0,y-80)*.32)+Math.max(0,y-130)*.05;return Math.abs(d)<h?tone(C,.58-d*.009+fold(x,y),x,y):null});
+ if(!f.w){b.f(74,76,32,96,(x,y)=>Math.abs(x-89.5)<11-(y-76)*.095?tone(ramp('#d6d2c4'),.68-(x-90)*.02,x,y):null);const T=ramp('#a32c34');b.f(86,80,8,62,(x,y)=>Math.abs(x-89.5)<2+(y-80)*.03?(x+y)%5==0?T[4]:T[x>90?1:2]:null);b.l(76,78,87,168,C[4]);b.l(103,78,92,168,C[0]);[122,138,154].forEach(y=>b.r(96,y,2,2,'#d6b04a'))}
+ else{b.r(56,138,68,4,C[1]);b.r(56,138,68,1,C[4]);for(let k=0;k<26;k++)b.p(60+rnd(k)*60,86+rnd(k+30)*78,'#ffd0d8')}
+ b.put(face(f,'blink',0,1),50,2);
+ for(const y of[166])b.f(30,y,120,34,(x,q)=>q>=y+Math.sin(x*.13)*2?tone(ramp('#b9c0c4'),.72-((x+q*.6|0)%19<4?.2:0)-(x-90)*.002,x,q):null);b.f(30,166,120,4,(x,y)=>b.g(x,y)&&y>167+Math.sin(x*.13)*2-1&&y<169+Math.sin(x*.13)*2?'#eef2f0':null);
+ b.out(INK);
+ if(i==0){b.r(129,144,12,3,'#3a2a20');b.r(131,142,7,7,'#d69a2e');b.r(132,143,5,5,'#efe6cc');b.l(132,143,136,147,INK)}
+ if(i==1){[-45,45].forEach(d=>b.r(90+d-5,148,11,10,'#e8e4dc'))}
+ if(i==4)b.r(42,156,4,2,'#ffd45a');if(i==3)b.r(135,156,4,2,'#ffd45a');if(i==6)b.r(131,154,8,7,'#efe6cc');
+ if(e.scar){const x=90+e.scar*12;b.l(x,48,x+e.scar*3,56,'#f2ddd0');b.l(x+1,48,x+e.scar*3+1,56,'#9a5a54')}
+ markAt(b,e.mark);g.put(b,0,0);
+ g.f(0,0,180,200,(x,y)=>{const c=g.g(x,y),d=Math.hypot((x-90)/100,(y-88)/112),v=Math.round((1.12-d*.62+bay(x,y)*.12)*7)/7;return v<1?mixc(c,'#0b0d26',(1-v)*.95):c});
+ return BC[i]=g.cv()}
+// close-ups, 96x56
+const ZC={};
+function zoom(i,j){const id=i+'-'+j;if(ZC[id])return ZC[id];const s=EX[i].sp[j],k=s[3];if(!k){const c=document.createElement('canvas');c.width=48;c.height=28;c.getContext('2d').drawImage(corpse(i),Math.max(0,s[1]-24),Math.max(0,s[2]-14),48,28,0,0,48,28);return ZC[id]=c}
+ const g=new G(96,56),f=EX[i].f,S=ramp(f.s),C=ramp(k=='hole'||k=='slit'?'#c9c5b8':f.c),skin=k=='hex'||k=='spray'||k=='drown';
+ g.f(0,0,96,56,(x,y)=>skin?tone(S,.68-x*.003-y*.002,x,y):(x+y*2)%4==0?C[2]:tone(C,.62-x*.0025,x,y));
+ if(k=='hex'){const H=ramp(f.h);g.f(0,0,96,56,(x,y)=>x+y<34||x+y<52&&(x*3+y)%7<2?H[2+((x+y)%5<2)]:null);for(let q=0;q<3;q++){const r=20-q*2,P6=[0,1,2,3,4,5,6].map(n=>[50+Math.cos(n*Math.PI/3)*r,28+Math.sin(n*Math.PI/3)*r]);for(let n=0;n<6;n++)g.l(...P6[n],...P6[n+1],['#6a4a78','#8a4a68','#a85a60'][q])}
+  g.f(30,8,42,42,(x,y)=>Math.hypot(x-50,y-28)<13?bay(x,y)>.05?'#a85a60':null:null);g.l(42,24,49,29,'#6a1c2c');g.l(49,29,58,31,'#6a1c2c');g.l(43,25,50,30,'#8a2a38')}
+ if(k=='hole'){g.f(0,0,96,56,(x,y)=>{const d=Math.hypot(x-48,y-28);return d<24&&d>5&&rnd(x*13+y*57)>.35+d*.026?'#2a2630':d<10&&d>4?'#8a5a5c':null});g.e(48,28,4,4,'#7a1f30');g.e(48,28,3,3,INK)}
+ if(k=='slit'){g.e(48,28,6,17,(x,y)=>bay(x,y)>-.2?'#a0505c':null);g.e(48,28,3,14,'#7a1f30');g.r(47,15,2,27,INK);g.l(58,10,66,46,C[1])}
+ if(k=='spray'||k=='drown'){g.e(48,28,30,17,'#5a6a98');g.e(48,26,30,14,'#7f93c0');g.e(48,28,24,11,'#2a0f1e');g.r(32,18,32,4,'#e8e4d8');g.r(40,18,1,4,'#a9a4a0');g.r(48,18,1,4,'#a9a4a0');g.r(56,18,1,4,'#a9a4a0');g.e(48,37,14,4,'#b0606c');if(k=='spray')for(let n=0;n<70;n++)g.p(33+rnd(n)*31,23+rnd(n+90)*10,n%3?'#e0405a':'#ff8a98');else{g.f(26,30,44,10,(x,y)=>((x-48)/22)**2+((y-29)/11)**2<1?(x+y*3)%9<2?'#bff0ee':'#3f8f98':null);if(i==6)for(let n=0;n<14;n++)g.p(32+rnd(n)*32,31+rnd(n+20)*6,'#6fb04a');for(let y=30;y<56;y++)g.r(76+Math.sin(y*.5),y,3,1,y%4?'#7fd0d8':'#d5fff8')}}
+ if(k=='edge'){g.r(0,24,96,2,'#7a5a78');g.r(0,26,96,7,'#3a2238');g.r(0,33,96,1,'#7a5a78');for(let n=0;n<16;n++)g.l(rnd(n)*92,20+rnd(n+9)*18,rnd(n)*92+5,21+rnd(n+9)*18,n%2?'#c08a4c':'#7a4a26')}
+ if(k=='print'){const w='#6fa3bc',d='#4a7a98';g.r(34,24,26,24,w);g.r(34,6,6,20,w);g.r(41,3,6,22,w);g.r(48,14,6,12,w);g.r(55,8,6,18,w);g.r(24,30,11,6,w);g.r(36,34,20,1,d);g.r(38,40,16,1,d);[[36,49],[45,49],[55,48]].forEach(([x,y])=>g.r(x,y,2,6,d));g.r(48,14,6,1,'#d5f0f8')}
+ return ZC[id]=g.cv()}
+
+// ---------- SOUND ----------
+// All made on the fly, so nothing has to download.
+let X=null,MG=null,NB=null,RN=null;
+function wake(){if(S.mute)return 0;try{if(!X){if(navigator.audioSession)try{navigator.audioSession.type='ambient'}catch(e){}X=new(window.AudioContext||webkitAudioContext)();const k=X.createDynamicsCompressor();MG=X.createGain();MG.gain.value=.55;MG.connect(k);k.connect(X.destination);NB=X.createBuffer(1,X.sampleRate*2,X.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(X.state!='running')X.resume().catch(()=>{});return 1}catch(e){return 0}}
+function note(f,t,d,v,type='square',to,lp){const o=X.createOscillator(),g=X.createGain(),n=X.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+Math.min(.02,d/4));g.gain.exponentialRampToValueAtTime(.0001,n+d);let l=o;if(lp){l=X.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(lp,n);l.frequency.exponentialRampToValueAtTime(lp/5,n+d);o.connect(l)}l.connect(g);g.connect(MG);o.start(n);o.stop(n+d+.05)}
+function hiss(t,d,v,f,type='lowpass'){const s=X.createBufferSource(),b=X.createBiquadFilter(),g=X.createGain(),n=X.currentTime+t;s.buffer=NB;s.loop=true;b.type=type;b.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(b);b.connect(g);g.connect(MG);s.start(n,Math.random());s.stop(n+d+.05)}
+const thud=(t,v=.9)=>{note(95,t,.5,v,'sine',34);hiss(t,.12,v*.4,500)};
+const toll=(t,f=196,v=.3)=>[1,2.01,2.76,5.4].forEach((m,i)=>note(f*m,t,3.2/(i+1),v/(i+1),'sine'));
+const SFX={
+tap(){note(520,0,.05,.09)},page(){hiss(0,.13,.2,2600,'highpass')},
+clue(){note(523,0,.09,.13);note(784,.08,.2,.13)},look(){note(330,0,.08,.12,'triangle');note(262,.09,.18,.14,'triangle')},
+link(){[392,494,587,784].forEach((f,i)=>note(f,i*.08,.24,.12))},bad(){note(165,0,.16,.16);note(117,.14,.34,.16)},
+good(){note(440,0,.1,.12);note(659,.09,.28,.12)},buy(){hiss(0,.07,.3,3500,'highpass');note(1319,.07,.1,.1);note(1760,.15,.4,.1)},
+press(){thud(0,.6)},accuse(){thud(0,.8);[147,156,220].forEach(f=>note(f,.02,.9,.1,'sawtooth',0,1400))},
+open(){thud(0,1);hiss(0,1.6,.22,260);[73.4,110,146.8,174.6,207.7].forEach((f,i)=>note(f,.03,2.8,.13,'sawtooth',0,i>2?1500:900));thud(.55,.55);note(587,1.15,1.7,.05,'triangle',554);if(S.c>=3)toll(.9,155,.2)},
+hold(){for(let i=0;i<3;i++){thud(i*.62,.6);thud(i*.62+.2,.38)}},
+right(){hiss(0,.09,.8,1500);thud(0,.9);[[196,.35],[247,.5],[294,.65],[392,.8]].forEach(([f,t])=>note(f,t,1.2,.11,'sawtooth',0,1600))},
+wrong(){hiss(0,.09,.8,1500);thud(0,.9);[[233,.35],[220,.65],[207,.95],[139,1.25]].forEach(([f,t])=>note(f,t,.9,.12,'sawtooth',0,900))},
+bell(){toll(0,131,.4);toll(1.4,131,.35)},
+say(w,z){note((z?150:w?330:185)*(1+Math.random()*.25),0,.045,z?.07:.055,z?'sawtooth':'square',0,1400)}};
+const sfx=(n,...a)=>{if(wake())try{SFX[n](...a)}catch(e){}};
+function setRain(on){if(RN){try{RN.stop()}catch(e){}RN=null}if(on&&wake()){const s=X.createBufferSource(),f=X.createBiquadFilter(),g=X.createGain();s.buffer=NB;s.loop=true;f.type='lowpass';f.frequency.value=900;g.gain.value=.11;s.connect(f);f.connect(g);g.connect(MG);s.start();RN=s}}
+
+// ---------- TRANSITIONS ----------
+let trans=null,TR=null;
+function fade(html,inn,hold,mid,sound,after){const F=$('fade');if(TR)TR();F.innerHTML=html;F.className='on';F.style.transitionDuration=inn+'ms';F.offsetWidth;F.classList.add('blk');let st=0,to;
+ const finish=()=>{clearTimeout(to);if(st<1){st=1;mid()}F.style.transitionDuration=Math.max(inn,120)+'ms';F.classList.remove('blk','txt');to=setTimeout(()=>{F.className='';F.innerHTML='';TR=null},Math.max(inn,120));TR=()=>{clearTimeout(to);F.className='';F.innerHTML='';TR=null};if(after){after();after=null}};
+ TR=finish;to=setTimeout(()=>{st=1;mid();if(html)F.classList.add('txt');if(sound)sfx(sound);to=setTimeout(finish,hold)},inn+20)}
+const card=()=>`<p>Case ${S.c+1}</p><h2>${C().t}</h2><p>${C().when}</p>`;
+function show(){const t=trans;trans=null;if(!t)return draw();
+ if(t.k=='case')fade(card(),450,2700,draw,'open');
+ else if(t.k=='verdict')fade(`<p>You point at</p><h2>${t.n}</h2>`,400,2000,draw,'hold',()=>sfx(t.ok?'right':'wrong'));
+ else if(t.k=='end')fade('<h2>3:17</h2>',700,2600,draw,'bell');
+ else fade('',130,20,draw)}
+
 // ---------- STATE ----------
 const KEY='stillwater1',fresh=()=>({v:'title',cash:0,rep:50,own:{},best:{},open:0,c:0,k:null});
 let S=fresh(),ask=null,link=[],acc={},over='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const C=()=>CASES[S.c],$=i=>document.getElementById(i);
-const newK=()=>({cl:[],q:{},ded:[],chair:0,miss:0,tip:0});
-const clue=id=>{const c=C();if(c.cl[id])return{n:c.cl[id][0],i:c.cl[id][1],t:c.cl[id][4],lab:c.cl[id][5]};if(c.got[id])return{n:c.got[id][0],i:c.got[id][1],t:c.got[id][2]};const d=c.ded.find(d=>d[2]==id);return{n:d[3],i:'note',t:d[4],ded:1}};
+const newK=()=>({cl:[],q:{},ded:[],chair:0,miss:0,tip:0,ex:[]});
+const exd=()=>{const e=EX[S.c],k=S.k;k.ex=k.ex||[];return e&&k.ex.length>=e.sp.length};
+const clue=id=>{const c=C();if(id=='cause')return{n:'Cause of death',i:EX[S.c].opts[0][1],t:EX[S.c].c,ded:1};if(id=='body'&&!exd())return{n:c.cl.body[0],i:'body',t:'You still need to take a proper look at the body.'};if(c.cl[id])return{n:c.cl[id][0],i:c.cl[id][1],t:c.cl[id][4],lab:c.cl[id][5]};if(c.got[id])return{n:c.got[id][0],i:c.got[id][1],t:c.got[id][2]};const d=c.ded.find(d=>d[2]==id);return{n:d[3],i:'note',t:d[4],ded:1}};
 const add=id=>{if(id&&!S.k.cl.includes(id)){S.k.cl.push(id);return true}};
 const rank=()=>S.rep>=90?'Legend':S.rep>=70?'Ace detective':S.rep>=50?'Detective':S.rep>=30?'On thin ice':'Laughing stock';
 const mix=(a,n)=>a.map((x,i)=>[x,i]).sort((p,q)=>((p[1]*7+n*3+2)%5)-((q[1]*7+n*3+2)%5));
@@ -512,10 +613,11 @@ const mix=(a,n)=>a.map((x,i)=>[x,i]).sort((p,q)=>((p[1]*7+n*3+2)%5)-((q[1]*7+n*3
 const back=(a,l)=>`<div class="top"><button data-a="${a}">${l}</button><span class="sm dim">${S.k&&S.v!='desk'?C().t:''}</span></div>`;
 const clueBtn=(id,a,on)=>{const c=clue(id);return`<button class="clue ${on?'pick':''}" data-a="${a}" data-i="${id}">${ico(c.i)}<span><b>${c.n}</b><span class="sm dim">${c.t}${S.own.kit&&c.lab?' <span class="good">Lab: '+c.lab+'</span>':''}</span></span></button>`};
 const V={
-title:()=>`${place('title')}<h1>Still Water</h1><p>Port Calder, 1951. Eight murders. The first few even make sense.</p><div class="stack"><button class="go" data-a="desk">${S.open||S.k?'Continue':'Start the first case'}</button><button class="mid" data-a="rain">${snd?'Turn rain sound off':'Turn rain sound on'}</button></div>`,
+title:()=>`${place('title')}<h1>Still Water</h1><p>Port Calder, 1951. Eight murders. The first few even make sense.</p><div class="stack"><button class="go" data-a="desk">${S.open||S.k?'Continue':'Start the first case'}</button><button class="mid" data-a="mute">Sound: ${S.mute?'off':'on'}</button><button class="mid" data-a="rain">Rain: ${RN?'on':'off'}</button></div>`,
 desk:()=>`<div class="top"><button data-a="home">Title</button><span>$${S.cash} · ${rank()} (${S.rep})</span></div><h2>Your desk</h2><p class="dim">Pick up a case, or spend your pay.</p><div class="stack">${CASES.map((c,i)=>{const b=S.best[i];return`<button data-a="case" data-i="${i}" ${i>S.open?'disabled':''}><b>${i+1}. ${i>S.open?'Sealed file':c.t}</b><br><span class="sm ${b?b.ok?'good':'bad':'dim'}">${b?b.ok?`Solved, ${b.g} of 4 right`:'Wrong person charged. Tap to reopen':i>S.open?'Close the case before it':S.k&&S.c==i?'In progress':'New'}</span></button>`}).join('')}</div><h2 style="margin:28px 0 10px">Upgrades</h2><div class="stack">${Object.entries(SHOP).map(([k,u])=>`<button data-a="buy" data-i="${k}" ${S.own[k]||S.cash<u[1]?'disabled':''}><b>${u[0]}</b> · ${S.own[k]?'Owned':'$'+u[1]}<br><span class="sm dim">${u[2]}</span></button>`).join('')}</div>${S.open||S.k?'<p style="margin-top:28px"><button class="mid" data-a="wipe">Start the whole game over</button></p>':''}`,
 intro:()=>`${back('desk','Desk')}<h2>${C().t}</h2><p class="dim">${C().when}</p>${place(C().place)}${C().intro.map(p=>`<p>${p}</p>`).join('')}<button class="go" data-a="scene">Get to work</button>`,
 scene:()=>{const c=C(),n=Object.keys(c.cl),f=n.filter(i=>S.k.cl.includes(i)).length;return`${back('desk','Desk')}<h2>The scene</h2><p class="dim">${f==n.length?"That's everything here. Go and talk to people.":`Tap anything that catches your eye. ${f} of ${n.length} found.`}</p>${place(c.place,[...n].sort((a,b)=>(b=='body')-(a=='body')).map(i=>{const[x,y]=pos(c,i),p=sprite(c.cl[i][1]),w=Math.max(25,p.x1-p.x0+4),h=Math.max(23,p.y1-p.y0+3);return`<button class="spot" data-a="look" data-i="${i}" aria-label="${c.cl[i][0]}" style="left:${(x+(p.x0+p.x1)/2-32)/1.8}%;top:${(y+(p.y0+p.y1)/2-24)/2}%;width:${w/1.8}%;height:${h/2}%"></button>`}).join(''))}${S.own.snitch?`<button data-a="tip">${S.k.tip?'<b>Informant:</b> '+c.tip:'Call your informant'}</button>`:''}${nav('scene')}`},
+exam:()=>{const e=EX[S.c],k=S.k,done=exd(),got=k.cl.includes('cause');return`${back('scene','Scene')}<h2>${C().cl.body[0]}</h2><p class="dim">${got?'You know what happened here.':done?'Now work out what did it.':`Take a close look. ${k.ex.length} of ${e.sp.length} checked.`}</p><div class="art"><canvas class="px" data-body="${S.c}" width="180" height="200" role="img" aria-label="The body, covered with a sheet to the waist"></canvas>${e.sp.map((s,j)=>`<button class="spot" data-a="spot" data-i="${j}" aria-label="${s[0]}" style="left:${s[1]/1.8}%;top:${s[2]/2}%;width:14%;height:12%"></button>`).join('')}</div>${got?`<div class="stack">${clueBtn('cause','none')}<button class="go" data-a="scene">Back to the scene</button></div>`:done?`<h3 id="wq">${e.ask}</h3><p class="dim sm">Tap the body to check something again. A wrong answer costs $10 of your fee.</p><div class="stack">${mix(e.opts,S.c+2).map(([o,i])=>`<button class="clue" data-a="weapon" data-i="${i}">${ico(o[1])}<span><b>${o[0]}</b><span class="sm dim">${o[2]}</span></span></button>`).join('')}</div>`:''}${nav('scene')}`},
 people:()=>`${back('desk','Desk')}<h2>Who to talk to</h2><p class="dim">Watch their eyes, then check their story against your evidence.</p><div class="stack">${C().who.map((w,i)=>{const d=w.q.filter((q,j)=>S.k.q[i+'-'+j]).length;return`<button class="row" data-a="talk" data-i="${i}">${pic(w.f)}<span><b>${w.n}</b><br><span class="sm dim">${w.r}<br>${d} of ${w.q.length} questions asked</span></span></button>`}).join('')}</div>${nav('people')}`,
 talk:()=>{const w=C().who[S.w],q=ask!=null&&w.q[ask.j];let b;
  if(!q)b=`<h2>${w.n}</h2><p class="dim">${w.r}</p><div class="stack">${w.q.map((q,j)=>{const r=S.k.q[S.w+'-'+j];if(q[8]&&!S.k.cl.includes(q[8])&&!r)return'';return r?`<div class="sm"><b>${q[0]}</b><br><i>“${r=='ok'?q[5]:q[6]}”</i><br><span class="${r=='ok'?'good':'bad'}">${r=='ok'?'Good read':'You misread them'}</span>${r!='ok'&&S.own.chair&&!S.k.chair?`<button data-a="again" data-i="${j}" style="margin-top:6px">Use your second interview here</button>`:''}</div>`:`<button data-a="ask" data-i="${j}">${q[0]}</button>`}).join('')}</div>`;
@@ -533,41 +635,43 @@ const nav=v=>`<nav><div>${[['scene','Scene'],['people','People'],['notes','Notes
 const sheet=h=>`<div class="sheet" data-a="shut"><div role="dialog" aria-modal="true">${h}</div></div>`;
 let last='';
 function draw(){FL=[];document.body.classList.toggle('wet',S.k?S.c>=3:S.open>=4);const y=scrollY,same=last==S.v+(ask?ask.st:'');$('app').innerHTML=V[S.v]();$('over').innerHTML=over;last=S.v+(ask?ask.st:'');if(!same)born=tick;paint(1);scrollTo(0,same?y:0);save()}
-function reply(ok,txt,msg,got){S.k.q[S.w+'-'+ask.j]=ok?'ok':'no';ask={...ask,st:'r',ok,txt,msg,got:ok&&add(got)?got:null}}
+function reply(ok,txt,msg,got){sfx(ok?'good':'bad');S.k.q[S.w+'-'+ask.j]=ok?'ok':'no';ask={...ask,st:'r',ok,txt,msg,got:ok&&add(got)?got:null}}
 function go(v){S.v=v;ask=null;link=[];over=''}
 
 // ---------- ACTIONS ----------
 const A={
 home(){go('title')},desk(){go('desk')},scene(){go('scene')},people(){go('people')},notes(){go('notes')},charge(){go('charge')},none(){},
-case(i){i=+i;if(i>S.open)return;if(S.k&&S.c==i)return go('scene');const start=()=>{S.c=i;S.k=newK();acc={};go('intro')};
+case(i){i=+i;if(i>S.open)return;if(S.k&&S.c==i)return go('scene');const start=()=>{S.c=i;S.k=newK();acc={};go('intro');trans={k:'case'}};
  if(S.k&&S.k.cl.length){over=sheet(`<h3>Drop ${C().t}?</h3><p>You'll lose your progress on it.</p><div class="stack"><button class="go" data-a="drop" data-i="${i}">Drop it and switch</button><button class="mid" data-a="shut">Keep working on it</button></div>`)}else start()},
-drop(i){S.c=+i;S.k=newK();acc={};go('intro')},
-buy(k){if(!S.own[k]&&S.cash>=SHOP[k][1]){S.cash-=SHOP[k][1];S.own[k]=1}},
-look(i){add(i);const c=clue(i);over=sheet(`${ico(c.i,'big')}<h3 class="mid">${c.n}</h3><p style="margin-top:10px">${c.t}</p>${c.lab?S.own.kit?`<div class="lab"><b>Lab:</b> ${c.lab}</div>`:'<p class="sm dim">A forensics kit could tell you more about this.</p>':''}<button class="go" data-a="shut">Note it down</button>`)},
-shut(){over=''},tip(){S.k.tip=1},
+drop(i){S.c=+i;S.k=newK();acc={};go('intro');trans={k:'case'}},
+buy(k){if(!S.own[k]&&S.cash>=SHOP[k][1]){S.cash-=SHOP[k][1];S.own[k]=1;sfx('buy')}},
+look(i){const nu=add(i);if(i=='body'&&EX[S.c]){sfx('look');trans={k:'cut'};go('exam');return}sfx(nu?'clue':'page');const c=clue(i);over=sheet(`${ico(c.i,'big')}<h3 class="mid">${c.n}</h3><p style="margin-top:10px">${c.t}</p>${c.lab?S.own.kit?`<div class="lab"><b>Lab:</b> ${c.lab}</div>`:'<p class="sm dim">A forensics kit could tell you more about this.</p>':''}<button class="go" data-a="shut">Note it down</button>`)},
+shut(){over=''},
+spot(i){i=+i;const k=S.k,s=EX[S.c].sp[i];k.ex=k.ex||[];const nu=!k.ex.includes(i);if(nu)k.ex.push(i);sfx(nu?'look':'page');over=sheet(`<canvas class="px zoom" data-zoom="${S.c}-${i}" role="img" aria-label="Close-up: ${s[0]}"></canvas><h3>${s[0]}</h3><p style="margin-top:10px">${s[4]}</p><button class="go" data-a="shut">${nu&&exd()?'I\'ve seen enough':'Keep looking'}</button>`)},
+weapon(i){const e=EX[S.c];if(+i==0){add('cause');sfx('link');over=sheet(`${ico(e.opts[0][1],'big')}<h3 class="mid">${e.opts[0][0]}</h3><p style="margin-top:10px">${e.ok}</p><button class="go" data-a="shut">Note it down</button>`)}else{S.k.miss++;sfx('bad');over=sheet(`<h3>Doesn't fit</h3><p style="margin-top:10px">${e.no}</p><p class="sm dim">That's $10 off your fee.</p><button class="go" data-a="shut">Look again</button>`)}},
+mute(){S.mute=!S.mute;if(S.mute){setRain(0)}else sfx('good')},tip(){S.k.tip=1},
 talk(i){S.w=+i;go('talk')},ask(j){ask={j:+j,st:'q'}},unask(){ask=null},next(){ask=null},unacc(){ask.st='q'},
 again(j){delete S.k.q[S.w+'-'+j];S.k.chair=1;ask={j:+j,st:'q'}},
 T(){const q=C().who[S.w].q[ask.j];q[3]=='T'?reply(1,q[5],'You believed them, and they opened up.',q[7]):reply(0,q[6],'They were hiding something, and now they know you missed it.')},
 D(){const q=C().who[S.w].q[ask.j];if(q[3]=='D')reply(1,q[5],'You pushed, and they gave.',q[7]);else if(q[3]=='A')ask={...ask,st:'r',ok:0,txt:"Prove it.",msg:"They're lying, and something can prove it. This question stays open. Come back with evidence."};else reply(0,q[6],'They were telling the truth. Now they\'re offended.')},
-A(){if(S.k.cl.length)ask.st='ev';else over=sheet('<p>You have no evidence yet. Search the scene first.</p><button class="go" data-a="shut">Okay</button>')},
+A(){if(S.k.cl.length){ask.st='ev';sfx('accuse')}else over=sheet('<p>You have no evidence yet. Search the scene first.</p><button class="go" data-a="shut">Okay</button>')},
 prove(i){const q=C().who[S.w].q[ask.j];q[3]=='A'&&q[4].includes(i)?reply(1,q[5],'Caught in the lie.',q[7]):reply(0,q[6],q[3]=='A'?"They were lying, but that doesn't prove it.":"That doesn't prove anything, and they've stopped talking.")},
 sel(i){link=link.includes(i)?link.filter(x=>x!=i):[...link,i].slice(-2)},
-link(){const d=C().ded.find(d=>link.includes(d[0])&&link.includes(d[1]));if(d&&!S.k.ded.includes(d[2])){S.k.ded.push(d[2]);add(d[2]);over=sheet(`<h3>${d[3]}</h3><p style="margin-top:10px">${d[4]}</p><button class="go" data-a="shut">Got it</button>`)}else if(d)over=sheet('<p>You already worked that one out.</p><button class="go" data-a="shut">Okay</button>');else{S.k.miss++;over=sheet('<p>You stare at them for a while. Nothing. That\'s $10 of your fee gone.</p><button class="go" data-a="shut">Try something else</button>')}link=[]},
+link(){const d=C().ded.find(d=>link.includes(d[0])&&link.includes(d[1]));if(d&&!S.k.ded.includes(d[2])){S.k.ded.push(d[2]);add(d[2]);sfx('link');over=sheet(`<h3>${d[3]}</h3><p style="margin-top:10px">${d[4]}</p><button class="go" data-a="shut">Got it</button>`)}else if(d)over=sheet('<p>You already worked that one out.</p><button class="go" data-a="shut">Okay</button>');else{S.k.miss++;sfx('bad');over=sheet('<p>You stare at them for a while. Nothing. That\'s $10 of your fee gone.</p><button class="go" data-a="shut">Try something else</button>')}link=[]},
 acc(i,k){acc[k]=+i},proof(i){acc.proof=i},
-verdict(){const c=C(),m=[acc.who==c.sol,acc.how==0,acc.why==0,c.proof.includes(acc.proof)],ok=m[0],g=m.filter(Boolean).length,reads=Object.values(S.k.q).filter(x=>x=='ok').length,tot=c.who.reduce((n,w)=>n+w.q.length,0);
- const full=ok?Math.max(40,50+g*20+reads*10+S.k.ded.length*20-S.k.miss*10):20,b=S.best[S.c],pay=Math.max(0,full-(b?b.pay:0));
+verdict(){const c=C(),m=[acc.who==c.sol,acc.how==0,acc.why==0,acc.proof=='cause'||c.proof.includes(acc.proof)],ok=m[0],g=m.filter(Boolean).length,reads=Object.values(S.k.q).filter(x=>x=='ok').length,tot=c.who.reduce((n,w)=>n+w.q.length,0);
+ const full=ok?Math.max(40,50+g*20+reads*10+S.k.ded.length*20+(S.k.cl.includes('cause')?20:0)-S.k.miss*10):20,b=S.best[S.c],pay=Math.max(0,full-(b?b.pay:0));
  let rep=ok?(b&&b.ok?0:g*3):(b?0:S.own.paper?-7:-14);const r0=S.rep;S.rep=Math.max(5,Math.min(100,S.rep+rep));rep=S.rep-r0;S.cash+=pay;
  if(!b||g>b.g||ok&&!b.ok)S.best[S.c]={ok:ok||!!(b&&b.ok),g:ok?g:0,pay:Math.max(full,b?b.pay:0)};else b.pay=Math.max(full,b.pay);
- S.res={ok,m,reads,tot,pay,rep};S.open=Math.max(S.open,Math.min(7,S.c+1));S.k=null;acc={};go('result')},
-reopen(){S.k=newK();acc={};go('intro')},
-end(i){S.e=+i;go('end')},ends(){go('result')},
+ S.res={ok,m,reads,tot,pay,rep};S.open=Math.max(S.open,Math.min(7,S.c+1));trans={k:'verdict',ok,n:c.me&&acc.who==c.who.length?'Yourself':c.who[acc.who].n};S.k=null;acc={};go('result')},
+reopen(){S.k=newK();acc={};go('intro');trans={k:'case'}},
+end(i){S.e=+i;go('end');trans={k:'end'}},ends(){go('result')},
 wipe(){over=sheet('<h3>Start over?</h3><p>This erases every case, all your cash and your upgrades.</p><div class="stack"><button class="go" data-a="wiped">Erase it all</button><button class="mid" data-a="shut">Never mind</button></div>')},
 wiped(){S=fresh();acc={};over='';ask=null},
-rain(){toggle()}
+rain(){if(RN)setRain(0);else{S.mute=false;setRain(1)}}
 };
-let snd=null;
-function toggle(){try{if(snd){snd.close();snd=null;return}const x=new(window.AudioContext||webkitAudioContext)(),b=x.createBuffer(1,x.sampleRate*3,x.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=x.createBufferSource(),f=x.createBiquadFilter(),g=x.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=900;g.gain.value=.07;s.connect(f);f.connect(g);g.connect(x.destination);s.start();snd=x}catch(e){snd=null}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;if(t.classList.contains('sheet')&&e.target!=t)return;A[t.dataset.a](t.dataset.i,t.dataset.k);draw()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;if(t.classList.contains('sheet')&&e.target!=t)return;const a=t.dataset.a,v=S.v;wake();if(['desk','home','scene','people','notes','charge','next','unask','unacc','talk','ask'].includes(a))sfx('page');else if(['acc','proof','sel','shut','T','D'].includes(a))sfx('tap');A[a](t.dataset.i,t.dataset.k);if(!trans&&v!=S.v&&(['title','desk','talk','exam','intro','end'].includes(S.v)||['title','desk','talk','exam','intro'].includes(v)))trans={k:'cut'};show()});
+$('fade').addEventListener('click',()=>{if(TR&&$('fade').classList.contains('txt'))TR()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&over){over='';draw()}});
 function boot(d){let s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(s&&V[s.v]){S={...fresh(),...s};if(d&&d.acc)acc=d.acc}if(!S.k&&['intro','scene','people','talk','notes','charge'].includes(S.v))S.v='desk';draw()}
 const hot=window.claude&&window.claude.hot;
